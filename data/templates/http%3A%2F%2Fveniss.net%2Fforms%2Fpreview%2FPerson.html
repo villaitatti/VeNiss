@@ -1,0 +1,302 @@
+<semantic-form
+  persistence='{"type": "sparql", "targetInsertGraphIri": "{{#if scheme}}{{scheme}}{{else}}http://www.researchspace.org/resource/g/data{{/if}}", "repository":"{{#if scheme}}authorities{{else}}default{{/if}}"}'
+  new-subject-template='{{#if scheme}}{{scheme}}/{{{{raw}}}}{{UUID}}{{{{/raw}}}}{{else}}/actor/{{{{raw}}}}{{UUID}}{{{{/raw}}}}{{/if}}'
+  fields='[[ fieldDefinitions
+    type                                = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+    has_type                            = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type" 
+    entity_image_main_representation        = "https://veniss.net/container/fieldDefinitionContainer/main_image"
+    entity_image                            = "http://www.researchspace.org/pattern/system/entity/images"
+    entity_formRecord                   = "http://www.researchspace.org/pattern/system/entity/formRecord"
+
+    entity_completed                        = "https://veniss.net/container/fieldDefinitionContainer/entity_is_complete"
+    entity_hide_image                       = "https://veniss.net/container/fieldDefinitionContainer/entity_hide_image"
+    entity_publication_notes                = "https://veniss.net/container/fieldDefinitionContainer/entity_publication_notes"  
+
+
+    entity_event                        = "https://veniss.net/container/fieldDefinitionContainer/entity_event"
+    entity_published                    = "https://veniss.net/container/fieldDefinitionContainer/entity_published"
+    entity_publication_notes            = "https://veniss.net/container/fieldDefinitionContainer/entity_publication_notes"
+    entity_related_entity               = "https://veniss.net/container/fieldDefinitionContainer/entity_related_entity"   
+    entity_relation                     = "https://veniss.net/container/fieldDefinitionContainer/entity_relation"
+
+    actor_representation                = "https://veniss.net/container/fieldDefinitionContainer/actor_representation"
+    
+    person_givenname                    = "https://veniss.net/container/fieldDefinitionContainer/person_givenname"
+    person_familyname                   = "https://veniss.net/container/fieldDefinitionContainer/person_familyname"
+    person_alias                        = "https://veniss.net/container/fieldDefinitionContainer/person_alias"
+    person_patronymic                   = "https://veniss.net/container/fieldDefinitionContainer/person_patronymic"
+    person_title                        = "https://veniss.net/container/fieldDefinitionContainer/person_title"
+    person_social_status                = "https://veniss.net/container/fieldDefinitionContainer/person_social_status"
+    person_occupation                   = "https://veniss.net/container/fieldDefinitionContainer/person_occupation"
+    person_birth_date                   = "https://veniss.net/container/fieldDefinitionContainer/person_birth_date"
+    person_death_date                   = "https://veniss.net/container/fieldDefinitionContainer/person_death_date"
+    person_birth_place                  = "https://veniss.net/container/fieldDefinitionContainer/person_birth_place"
+    person_death_place                  = "https://veniss.net/container/fieldDefinitionContainer/person_death_place"
+
+    entity_is_domain_of_relation_actor      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_actor"
+    entity_is_range_of_relation_actor       = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_actor"
+
+    entity_is_domain_of_relation_event       = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_event"
+    entity_is_range_of_relation_event      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_event"
+
+    entity_is_domain_of_relation_place      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_place"
+    entity_is_range_of_relation_place       = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_place"
+
+    entity_is_domain_of_relation_source     = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_source"
+    entity_is_range_of_relation_source      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_source"
+  ]]'
+  [[> rsp:FormDefaults]] 
+>
+
+  <semantic-form-hidden-input for="type" default-values='["http://www.cidoc-crm.org/cidoc-crm/E39_Actor","https://veniss.net/ontology#Person", "https://veniss.net/ontology#Actor"]'></semantic-form-hidden-input>
+  <semantic-form-hidden-input for="has_type" default-value="http://www.researchspace.org/resource/system/vocab/resource_type/Person"></semantic-form-hidden-input>
+
+  <div class="form-scroll-area">
+    <div class="container-fluid">
+
+      <div class="vf-layout vf-preview">
+
+        <div class="vf-main">
+
+          <section class="vf-section" id="vf-person-name">
+            <h3 class="vf-section__title">Name</h3>
+            <div class="vf-grid">
+              <div id="person_givenname">
+                <semantic-form-text-input label="Given name" placeholder="e.g. Marco" for="person_givenname"></semantic-form-text-input>
+              </div>
+              <div id="person_familyname">
+                <semantic-form-text-input label="Family name" placeholder="e.g. Contarini" for="person_familyname"></semantic-form-text-input>
+              </div>
+            </div>
+            <div class="vf-grid">
+              <div id="person_alias">
+                <semantic-form-text-input label="Alias" placeholder="Other names or nicknames" for="person_alias"></semantic-form-text-input>
+              </div>
+              <div id="person_patronymic">
+                <semantic-form-text-input label="Patronymic" placeholder="e.g. di Zuane" for="person_patronymic"></semantic-form-text-input>
+              </div>
+            </div>
+          </section>
+
+          <section class="vf-section" id="vf-person-life">
+            <h3 class="vf-section__title">Birth and death</h3>
+            <div id="person_birth_date" class="vf-date">
+              <semantic-form-composite-input
+                label="Birth Date"
+                for='person_birth_date'
+                new-subject-template="/birth/date"
+                fields='[[fieldDefinitions
+                  type                        = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                  time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
+                  time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
+                  time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
+                ]]'>
+                <semantic-form-hidden-input for="type" default-value="http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span"></semantic-form-hidden-input>
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
+              </semantic-form-composite-input>
+            </div>
+            <div id="person_birth_place">
+              <semantic-form-text-input label="Birth Place" placeholder="Town or parish" for="person_birth_place"></semantic-form-text-input>
+            </div>
+            <div id="person_death_date" class="vf-date">
+              <semantic-form-composite-input
+                label="Death Date"
+                for='person_death_date'
+                new-subject-template="/death/date/"
+                fields='[[fieldDefinitions
+                  type                        = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                  time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
+                  time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
+                  time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
+                ]]'>
+                <semantic-form-hidden-input for="type" default-value="http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span"></semantic-form-hidden-input>
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
+              </semantic-form-composite-input>
+            </div>
+            <div id="person_death_place">
+              <semantic-form-text-input label="Death Place" placeholder="Town or parish" for="person_death_place"></semantic-form-text-input>
+            </div>
+          </section>
+
+          <section class="vf-section" id="vf-person-status">
+            <h3 class="vf-section__title">Status and activities</h3>
+            <div class="vf-grid">
+              <div id="person_title">
+                <semantic-form-select-input label="Title" placeholder="Choose a title" for="person_title"></semantic-form-select-input>
+              </div>
+              <div id="person_social_status">
+                <semantic-form-select-input label="Social Status" placeholder="Choose a social status" for="person_social_status"></semantic-form-select-input>
+              </div>
+            </div>
+            <p class="vf-hint">Add one activity for each role the person held, for example a job, an office or membership of a group.</p>
+          <semantic-form-composite-input
+            for="person_occupation"
+            label="Activity"
+            render-header="false"
+            new-subject-template="/occupation/{{{{raw}}}}{{UUID}}{{{{/raw}}}}"
+            fields='[[ fieldDefinitions
+              type                                = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+              person_occupation_subject           = "https://veniss.net/container/fieldDefinitionContainer/person_occupation_subject"
+              person_occupation_group             = "https://veniss.net/container/fieldDefinitionContainer/person_occupation_group"
+
+              person_occupation_place             = "https://veniss.net/container/fieldDefinitionContainer/person_occupation_place"
+              person_occupation_start             = "https://veniss.net/container/fieldDefinitionContainer/person_occupation_start"
+              person_occupation_end               = "https://veniss.net/container/fieldDefinitionContainer/person_occupation_end"
+              person_occupation_notes             = "https://veniss.net/container/fieldDefinitionContainer/person_occupation_notes"
+              person_occupation_island            = "https://veniss.net/container/fieldDefinitionContainer/person_occupation_island"
+            ]]'
+            >
+
+              <semantic-form-hidden-input for="type" default-value='frbroo:F51_Pursuit'></semantic-form-hidden-input>
+
+              <div class="vf-grid">
+                  {{!-- #308: search only the activity branch, like the browse tree; the KP searchQuery matched every label in the store. --}}
+                  <div id="person_occupation_subject">
+                    <semantic-form-tree-picker-input
+                      scheme-page-button-config='{
+                        "iri": "http://www.researchspace.org/resource/ThinkingFrames",
+                        "view": "authority-list",
+                        "scheme": "https://veniss.net/resource/vocab/actor_types",
+                        "tooltip": "Open list of terms"
+                      }'
+                      nested-form-template='{{{{raw}}}}{{> veniss_forms_vocab:Actor nested=true editable=true mode="new" broader="https://veniss.net/resource/vocab/actor_types/7a60b95e-74b2-11ee-a7ed-3a5becfe4abe" }}{{{{/raw}}}}'
+                      tree-patterns='{
+                        "type": "full",
+                        "rootsQuery": "PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX rso: <http://www.researchspace.org/ontology/> PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/> SELECT DISTINCT ?item ?label ?hasChildren WHERE { ?item skos:broader <https://veniss.net/resource/vocab/actor_types/7a60b95e-74b2-11ee-a7ed-3a5becfe4abe>; crm:P71i_is_listed_in <https://veniss.net/resource/vocab/actor_types>. ?item (rso:displayLabel|rdfs:label|skos:prefLabel) ?label. OPTIONAL { ?child skos:broader ?item. } BIND(BOUND(?child) AS ?hasChildren) } ORDER BY (LCASE(STR(?label)))",
+                        "childrenQuery": "PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX rso: <http://www.researchspace.org/ontology/> PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/> SELECT DISTINCT ?item ?label ?hasChildren WHERE { ?item skos:broader ?parent; crm:P71i_is_listed_in <https://veniss.net/resource/vocab/actor_types>. ?item (rso:displayLabel|rdfs:label|skos:prefLabel) ?label. OPTIONAL { ?child skos:broader ?item. } BIND(BOUND(?child) AS ?hasChildren) } ORDER BY (LCASE(STR(?label)))",
+                        "parentsQuery": "PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX rso: <http://www.researchspace.org/ontology/> PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/> SELECT DISTINCT ?item ?parent ?parentLabel WHERE { ?item skos:broader ?parent. ?parent (rso:displayLabel|rdfs:label|skos:prefLabel) ?parentLabel. }",
+                        "searchQuery": "PREFIX bds: <http://www.bigdata.com/rdf/search#> PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX rso: <http://www.researchspace.org/ontology/> PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/> SELECT DISTINCT ?item ?label ?score ?hasChildren WHERE { ?item (rso:displayLabel|rdfs:label|skos:prefLabel) ?label. ?label bds:search ?__token__; bds:minRelevance \"0.3\"; bds:relevance ?score; bds:matchAllTerms \"true\". ?item skos:broader+ <https://veniss.net/resource/vocab/actor_types/7a60b95e-74b2-11ee-a7ed-3a5becfe4abe>; crm:P71i_is_listed_in <https://veniss.net/resource/vocab/actor_types>. OPTIONAL { ?child skos:broader ?item. } BIND(BOUND(?child) AS ?hasChildren) } ORDER BY DESC(?score) (?label) LIMIT 200"
+                      }'
+                      for='person_occupation_subject'
+                      label="Activity" 
+                      placeholder="Choose the activity ..." 
+                    >
+                    </semantic-form-tree-picker-input>
+                  </div> 
+                  <div id="person_occupation_group" class="padding-5">
+                      <semantic-form-tree-picker-input  
+                        for='person_occupation_group'
+                        label="Group" 
+                        placeholder="Enter the group ..." 
+                        nested-form-template='{{{{raw}}}}{{> veniss_forms:Group nested=true editable=true mode="new" }}{{{{/raw}}}}'
+                      >
+                      </semantic-form-tree-picker-input>
+                    </div> 
+              </div>
+
+            <div id="person_occupation_start" class="vf-date">
+              <semantic-form-composite-input
+                label="Started in"
+                for='person_occupation_start'
+                new-subject-template="/date-start"
+                fields='[[fieldDefinitions
+                  has_type                    = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type"
+                  time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
+                  time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
+                  time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
+                ]]'>
+                <semantic-form-hidden-input for="has_type" default-value="https://veniss.net/resource/type/occupation_start"></semantic-form-hidden-input>
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
+              </semantic-form-composite-input>
+            </div>
+            <div id="person_occupation_end" class="vf-date">
+              <semantic-form-composite-input
+                label="Ended in"
+                for='person_occupation_end'
+                new-subject-template="/date-end"
+                fields='[[fieldDefinitions
+                  has_type                    = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type"
+                  time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
+                  time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
+                  time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
+                ]]'>
+                <semantic-form-hidden-input for="has_type" default-value="https://veniss.net/resource/type/occupation_end"></semantic-form-hidden-input>
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
+              </semantic-form-composite-input>
+            </div>
+
+              <div class="vf-grid">
+                <div id="person_occupation_notes">
+                  <semantic-form-text-input label="Place" placeholder="Where the activity took place" for="person_occupation_notes"></semantic-form-text-input>
+                </div>
+                <div id="person_occupation_island">
+                  <semantic-form-select-input label="Island" placeholder="Select the island" for="person_occupation_island"></semantic-form-select-input>
+                </div>
+              </div>
+              <hr>
+            </semantic-form-composite-input>
+          </section>
+
+          <section class="vf-section" id="vf-person-mentions">
+            <h3 class="vf-section__title">Mentions</h3>
+            {{#unless node}}<p class="vf-hint">Save the person first to link other people, events, places and sources.</p>{{/unless}}
+            {{#if node}}[[> "http://veniss.net/forms/preview/Relation" ]]{{/if}}
+            <bs-tabs class="vf-tabs" id="vf-person-tabs">
+              [[> rsp:FormMetadataTab]]
+            </bs-tabs>
+          </section>
+        </div>
+
+        <nav class="vf-index" aria-label="Form sections">
+          <details class="vf-index__box" open>
+            <summary class="vf-index__toggle" title="Show or hide the list of sections">Sections</summary>
+            <a class="vf-index__link" href="#vf-person-name"><span class="vf-index__text">Name</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-person-life"><span class="vf-index__text">Birth and death</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-person-status"><span class="vf-index__text">Status and activities</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-person-mentions"><span class="vf-index__text">Mentions</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link vf-index__link--panel" href="#vf-person-panel"><span class="vf-index__text">Images and publishing</span></a>
+          </details>
+        </nav>
+
+        <aside class="vf-panel" id="vf-person-panel" aria-label="Images and publishing">
+          <details class="vf-panel__box" open>
+            <summary class="vf-panel__toggle" title="Show or hide this panel">Images and publishing</summary>
+            <details class="vf-box vf-visual" open>
+              <summary class="vf-box__title">Images</summary>
+              <div class="vf-visual__body">
+                [[> rsp:FormAssetSidebar imagesOnly=true]]
+                <label class="vf-more"><input type="checkbox" class="vf-more__input"><span class="vf-more__text">More images</span></label>
+              </div>
+            </details>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Image rights</h3>
+              <div id="entity_hide_image">
+                <semantic-form-checkbox-input label="Is the image to be hidden?" for='entity_hide_image'></semantic-form-checkbox-input>
+              </div>
+            </div>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Publishing</h3>
+              <div id="entity_completed">
+                <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
+              </div>
+              <div id="entity_publication_notes">
+                <semantic-form-text-input placeholder="Anything other editors should know" label="Notes" for="entity_publication_notes"></semantic-form-text-input>
+              </div>
+            </div>
+          </details>
+        </aside>
+      </div>
+
+    </div>
+  </div>
+
+  <semantic-form-errors></semantic-form-errors>
+
+[[> rsp:FormDefaultActions formEntity='{{#if entityType}}{{entityType}}{{else}}Person{{/if}}']]
+</semantic-form>

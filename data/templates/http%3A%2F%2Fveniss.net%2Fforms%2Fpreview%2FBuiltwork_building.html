@@ -1,0 +1,641 @@
+<bs-row>
+  <bs-col xs=12>
+      <semantic-form
+        persistence='{"type": "sparql", "targetInsertGraphIri": "{{#if scheme}}{{scheme}}{{else}}http://www.researchspace.org/resource/g/data{{/if}}", "repository":"{{#if scheme}}authorities{{else}}default{{/if}}"}'
+        new-subject-template='{{#if scheme}}{{scheme}}/{{{{raw}}}}{{UUID}}{{{{/raw}}}}{{else}}/builtwork/{{{{raw}}}}{{UUID}}{{{{/raw}}}}{{/if}}'
+        fields="[[fieldDefinitions
+          type = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type'
+          label='http://www.w3.org/2000/01/rdf-schema#label'
+          builtwork_identifier='http://localhost:10214/container/fieldDefinitionContainer/builtwork_identifier'
+          building_island = 'https://veniss.net/container/fieldDefinitionContainer/building_island'
+          functional-change = 'https://veniss.net/container/fieldDefinitionContainer/building_functional_change'
+          functional-change-typology = 'https://veniss.net/container/fieldDefinitionContainer/building_functional_change_typology'
+          functional-change-use = 'https://veniss.net/container/fieldDefinitionContainer/building_functional_change_use'
+          functional-change-function = 'https://veniss.net/container/fieldDefinitionContainer/building_functional_change_function'
+          physical-changes = 'https://veniss.net/container/fieldDefinitionContainer/building_physical_changes'
+
+          entity_formRecord                   = 'http://www.researchspace.org/pattern/system/entity/formRecord'
+    entity_is_domain_of_relation_actor      = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_actor'
+    entity_is_range_of_relation_actor       = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_actor'
+
+    entity_is_domain_of_relation_event       = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_event'
+    entity_is_range_of_relation_event      = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_event'
+
+    entity_is_domain_of_relation_place      = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_place'
+    entity_is_range_of_relation_place       = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_place'
+
+    entity_is_domain_of_relation_source     = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_source'
+    entity_is_range_of_relation_source      = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_source'
+
+    entity_completed                        = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_complete'
+    entity_hide_image                       = 'https://veniss.net/container/fieldDefinitionContainer/entity_hide_image'
+    entity_publication_notes                = 'https://veniss.net/container/fieldDefinitionContainer/entity_publication_notes'
+
+          ]]"
+    [[> rsp:FormDefaults]]
+    >
+          <bs-panel>
+    <div class="container-fluid">
+
+      <div class="vf-layout vf-preview">
+
+        <div class="vf-main">
+
+          <semantic-form-recover-notification></semantic-form-recover-notification>
+          <semantic-form-errors></semantic-form-errors>
+          <semantic-form-hidden-input for="type"
+              default-values='["https://veniss.net/ontology#Building"]'>
+          </semantic-form-hidden-input>
+
+          <section class="vf-section" id="vf-building-name">
+            <h3 class="vf-section__title">Name and island</h3>
+            <div class="vf-grid">
+              <semantic-form-select-input for='building_island' placeholder="Choose the island">
+              </semantic-form-select-input>
+              <semantic-form-text-input for="label" placeholder="e.g. Chiesa di San Secondo"></semantic-form-text-input>
+            </div>
+            <semantic-context repository="ephedra">
+              <semantic-form-autocomplete-input for="builtwork_identifier" placeholder="Search the geometry database"></semantic-form-autocomplete-input>
+            </semantic-context>
+            <small class="text-muted">Links the record to its outlines on the map.</small>
+          </section>
+
+          <section class="vf-section" id="vf-building-phases">
+            <h3 class="vf-section__title">Building phases</h3>
+                                    {{#if node}}
+                                    <div style="margin-bottom: 16px;">
+                                      <!-- Warning if physical phases already exist.
+                                           The GIS-import section below the main form handles the
+                                           "no phases yet" case with its own preview + button. -->
+                                      <semantic-query
+                                        query='PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/> SELECT ?sv WHERE { <{{node}}> crm:P196i_is_defined_by ?sv . ?sv crm:P166i_had_presence ?p . ?p crm:P4_has_time-span ?ts . ?ts crm:P82a_begin_of_the_begin ?bob . } LIMIT 1'
+                                        template='{{> gisImportHasPhases}}'
+                                      >
+                                        <template id="gisImportHasPhases">
+                                          {{#each bindings}}
+                                          <div class="alert alert-info">
+                                            <strong>Fasi fisiche già presenti.</strong>
+                                            Per rigenerarle da GIS, eliminare prima quelle esistenti
+                                            (cancellando manualmente il valore di
+                                            <em>physical_changes_from_gis</em> oppure ogni singola
+                                            <em>Phase</em> qui sotto).
+                                          </div>
+                                          {{/each}}
+                                        </template>
+                                      </semantic-query>
+                                    </div>
+                                    <hr style="margin-bottom: 16px;"/>
+                                    {{/if}}
+
+
+                                    <semantic-form-composite-input for='physical-changes'
+                                    render-header="false"
+                                    label="Presences"
+                                    new-subject-template='/physical_changes/'
+                                    fields='[[ fieldDefinitions
+                                    type="http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                                    physical-change-presence="https://veniss.net/container/fieldDefinitionContainer/physical-change-presence"
+                                  ]]'
+                                >
+                                  <semantic-form-hidden-input for="type" default-value='http://www.cidoc-crm.org/cidoc-crm/E92_Spacetime_Volume'></semantic-form-hidden-input> 
+                                  <semantic-form-composite-input for="physical-change-presence"
+                                    label="Physical Phase"
+                                    new-subject-template='/physical_change/{{{{raw}}}}{{UUID}}{{{{/raw}}}}'
+                                    fields="[[ fieldDefinitions
+                                      presence_type='http://www.w3.org/1999/02/22-rdf-syntax-ns#type'
+                                      physical_change_has_time-span = 'https://veniss.net/container/fieldDefinitionContainer/physical_change_has_time-span'
+                                      physical_change_2d_representation = 'https://veniss.net/container/fieldDefinitionContainer/physical_change_2d_representation'
+                                      physical_change_3d_representation = 'https://veniss.net/container/fieldDefinitionContainer/physical_change_3d_representation'
+                                    ]]"
+                                    >     
+                                    <div class="inline-inputs-3">
+                                      <semantic-form-composite-input for="physical_change_has_time-span"
+                                            new-subject-template="/time-span" render-header="false" fields='[[ fieldDefinitions    
+                                    bob="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_bob"
+                                    eoe="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_eoe"
+                                ]]'>
+                                          <div class="inline-inputs-2">
+                                            <semantic-form-datetime-input for="bob" label="Begin"></semantic-form-datetime-input>
+                                            <semantic-form-datetime-input for="eoe" end="true" label="End"></semantic-form-datetime-input>
+                                          </div>
+                                        </semantic-form-composite-input>
+                                      <semantic-form-hidden-input for="presence_type" default-value='http://www.cidoc-crm.org/cidoc-crm/E93_Presence'></semantic-form-hidden-input>
+                                      <semantic-context repository="ephedra">
+                                        <semantic-form-autocomplete-input for="physical_change_2d_representation" label="2D Representation"></semantic-form-autocomplete-input>
+                                      </semantic-context>
+                                      <semantic-form-text-input for="physical_change_3d_representation" label="3D Representation"></semantic-form-text-input> 
+                                    </div>
+                                  </semantic-form-composite-input>
+                                    </semantic-form-composite-input>                           
+                                  </semantic-form-composite-input>                            
+          </section>
+
+          <section class="vf-section" id="vf-building-uses">
+            <h3 class="vf-section__title">Uses over time</h3>
+                                    <!-- Functional Change Type: Typology -->
+                                    <h4 class="vf-subtitle">Building type</h4>
+<div class="vf-grid">
+                                      <div class="inline-composite-2">
+                                        <semantic-form-composite-input for="functional-change-typology" render-header="false"
+                                            new-subject-template='/functional_change/{{{{raw}}}}{{UUID}}{{{{/raw}}}}' 
+                                            fields='[[fieldDefinitions
+                                                functional_change_has_time-span="https://veniss.net/container/fieldDefinitionContainer/functional_change_has_time-span"
+                                                functional_change_type_typology="http://localhost:10214/container/fieldDefinitionContainer/functional_change_type_typology"
+                                            ]]'>
+                                            <semantic-form-tree-picker-input for="functional_change_type_typology"
+                                                label="Functional Change Type: Typology">
+                                            </semantic-form-tree-picker-input>
+                                            <semantic-form-composite-input for="functional_change_has_time-span"
+                                                new-subject-template="/time-span" render-header="false" 
+                                                fields='[[ fieldDefinitions    
+                                                    bob="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_bob"
+                                                    eoe="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_eoe"
+                                                ]]'>
+                                                <semantic-form-datetime-input for="bob" visualization-mode="years" label="Begin"></semantic-form-datetime-input>
+                                                <semantic-form-datetime-input for="eoe" end="true" label="End"></semantic-form-datetime-input>
+                                            </semantic-form-composite-input>
+                                        </semantic-form-composite-input>
+                                    </div>                                  
+                                    <div class="vf-timeline">
+                                        {{#if node}}
+                                        <semantic-timeline query='PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+                                            PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+                                            SELECT ?label ?function ?start ?end ?functional_type WHERE {
+                                                <{{node}}> a <https://veniss.net/ontology#Building>.
+                                                <{{node}}> rdfs:label ?label.
+                                                <{{node}}> crm:P16i_was_used_for ?function.
+                                              ?function crm:P4_has_time-span ?timespan.
+                                              ?timespan crm:P82a_begin_of_the_begin ?start.
+                                              OPTIONAL { ?timespan crm:P82b_end_of_the_end ?end. }
+                                              BIND(COALESCE(?end, xsd:date(NOW())) AS ?end)
+                                              ?function crm:P2_has_type ?type_node.
+                                              ?type_node skos:broader* <https://veniss.net/resource/vocab/builtwork_types/bb8226a4-4e40-11ee-ae1e-3a5becfe4abc>.
+                                              ?type_node rdfs:label ?functional_type.
+                                              FILTER(lang(?functional_type) = "en" || lang(?functional_type) = "")
+                                            }
+                                          ' tuple-template="{{> template}}" tuple-template-height="42">
+                                                      <template id="template">
+                                                          <b>{{functional_type.value}}</b>
+                                                          <div>{{start.value}} - {{end.value}}</div>
+                                                      </template>
+                                                    </semantic-timeline>
+                                                    {{/if}}
+                                        </div>
+                                </div>
+                                <!-- Functional Change Type: Use -->
+                                <h4 class="vf-subtitle">Use</h4>
+<div class="vf-grid">
+                                  <div class="inline-composite-2">
+                                    <semantic-form-composite-input for="functional-change-use" render-header="false"
+                                        new-subject-template='/functional_change/{{{{raw}}}}{{UUID}}{{{{/raw}}}}' 
+                                        fields='[[fieldDefinitions
+                                            functional_change_has_time-span="https://veniss.net/container/fieldDefinitionContainer/functional_change_has_time-span"
+                                            functional_change_type_use="http://localhost:10214/container/fieldDefinitionContainer/functional_change_type_use"
+                                        ]]'>
+                                        <semantic-form-tree-picker-input for="functional_change_type_use"
+                                            label="Functional Change Type: Use">
+                                        </semantic-form-tree-picker-input>
+                                        <semantic-form-composite-input for="functional_change_has_time-span"
+                                            new-subject-template="/time-span" render-header="false" 
+                                            fields='[[ fieldDefinitions    
+                                                bob="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_bob"
+                                                eoe="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_eoe"
+                                            ]]'>
+                                            <semantic-form-datetime-input for="bob" visualization-mode="years" label="Begin"></semantic-form-datetime-input>
+                                            <semantic-form-datetime-input for="eoe" end="true" label="End"></semantic-form-datetime-input>
+                                        </semantic-form-composite-input>
+                                    </semantic-form-composite-input>
+                                </div>                                  
+                                <div class="vf-timeline">
+                                    {{#if node}}
+                                    <semantic-timeline query='PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+                                        PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+                                        SELECT ?label ?function ?start ?end ?functional_type WHERE {
+                                            <{{node}}> a <https://veniss.net/ontology#Building>.
+                                            <{{node}}> rdfs:label ?label.
+                                            <{{node}}> crm:P16i_was_used_for ?function.
+                                          ?function crm:P4_has_time-span ?timespan.
+                                          ?timespan crm:P82a_begin_of_the_begin ?start.
+                                          OPTIONAL { ?timespan crm:P82b_end_of_the_end ?end. }
+                                          BIND(COALESCE(?end, xsd:date(NOW())) AS ?end)
+                                          ?function crm:P2_has_type ?type_node.
+                                          ?type_node skos:broader* <https://veniss.net/resource/vocab/builtwork_types/bb812510-4e40-11ee-ae1e-3a5becfe4abc>.
+                                          ?type_node rdfs:label ?functional_type.
+                                          FILTER(lang(?functional_type) = "en" || lang(?functional_type) = "")
+                                        }
+                                      ' tuple-template="{{> template}}" tuple-template-height="42">
+                                                  <template id="template">
+                                                      <b>{{functional_type.value}}</b>
+                                                      <div>{{start.value}} - {{end.value}}</div>
+                                                  </template>
+                                                </semantic-timeline>
+                                                {{/if}}
+                                    </div>
+                            </div>
+                                <!-- Functional Change Type: Function -->
+                                <h4 class="vf-subtitle">Function</h4>
+<div class="vf-grid">
+                                  <div class="inline-composite-2">
+                                    <semantic-form-composite-input for="functional-change-function" render-header="false"
+                                        new-subject-template='/functional_change/{{{{raw}}}}{{UUID}}{{{{/raw}}}}' 
+                                        fields='[[fieldDefinitions
+                                            functional_change_has_time-span="https://veniss.net/container/fieldDefinitionContainer/functional_change_has_time-span"
+                                            functional_change_type_function="http://localhost:10214/container/fieldDefinitionContainer/functional_change_type_function"
+                                        ]]'>
+                                        <semantic-form-tree-picker-input for="functional_change_type_function"
+                                            label="Functional Change Type: Function">
+                                        </semantic-form-tree-picker-input>
+                                        <semantic-form-composite-input for="functional_change_has_time-span"
+                                            new-subject-template="/time-span" render-header="false" 
+                                            fields='[[ fieldDefinitions    
+                                                bob="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_bob"
+                                                eoe="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_eoe"
+                                            ]]'>
+                                            <semantic-form-datetime-input for="bob" visualization-mode="years" label="Begin"></semantic-form-datetime-input>
+                                            <semantic-form-datetime-input for="eoe" end="true" label="End"></semantic-form-datetime-input>
+                                        </semantic-form-composite-input>
+                                    </semantic-form-composite-input>
+                                </div>                                  
+                                <div class="vf-timeline">
+                                    {{#if node}}
+                                    <semantic-timeline query='PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+                                      PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+                                      SELECT ?label ?function ?start ?end ?functional_type WHERE {
+                                          <{{node}}> a <https://veniss.net/ontology#Building>.
+                                          <{{node}}> rdfs:label ?label.
+                                          <{{node}}> crm:P16i_was_used_for ?function.
+                                        ?function crm:P4_has_time-span ?timespan.
+                                        ?timespan crm:P82a_begin_of_the_begin ?start.
+                                        OPTIONAL { ?timespan crm:P82b_end_of_the_end ?end. }
+                                        BIND(COALESCE(?end, xsd:date(NOW())) AS ?end)
+                                        ?function crm:P2_has_type ?type_node.
+                                        ?type_node skos:broader* <https://veniss.net/resource/vocab/builtwork_types/bb85831c-4e40-11ee-ae1e-3a5becfe4abc>.
+                                        ?type_node rdfs:label ?functional_type.
+                                        FILTER(lang(?functional_type) = "en" || lang(?functional_type) = "")
+                                      }
+                                      ' tuple-template="{{> template}}" tuple-template-height="42">
+                                                  <template id="template">
+                                                      <b>{{functional_type.value}}</b>
+                                                      <div>{{start.value}} - {{end.value}}</div>
+                                                  </template>
+                                                </semantic-timeline>
+                                                {{/if}}
+                                    </div>
+                            </div>
+          </section>
+        </div>
+
+        <nav class="vf-index" aria-label="Form sections">
+          <details class="vf-index__box" open>
+            <summary class="vf-index__toggle" title="Show or hide the list of sections">Sections</summary>
+            <a class="vf-index__link" href="#vf-building-name"><span class="vf-index__text">Name and island</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-building-phases"><span class="vf-index__text">Building phases</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-building-uses"><span class="vf-index__text">Uses over time</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link vf-index__link--panel" href="#vf-building-panel"><span class="vf-index__text">Map and publishing</span></a>
+          </details>
+        </nav>
+
+        <aside class="vf-panel" id="vf-building-panel" aria-label="Map and publishing">
+          <details class="vf-panel__box" open>
+            <summary class="vf-panel__toggle" title="Show or hide this panel">Map and publishing</summary>
+            <details class="vf-box vf-visual vf-map" open>
+              <summary class="vf-box__title">Map of phases</summary>
+                                            {{#if node}}
+                                            <!-- Map components only render when there's a builtwork identifier -->
+                                            <semantic-context repository="ephedra">
+                                              <semantic-query
+                                                query='PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT (MIN(xsd:integer(STRBEFORE(STR(?bob_date_final), "-"))) AS ?minYear) (MAX(xsd:integer(STRBEFORE(STR(?eoe_date_final), "-"))) AS ?maxYear) WHERE { VALUES ?building { <{{node}}> } { ?building crm:P196i_is_defined_by ?physical_change . ?physical_change crm:P166i_had_presence ?presence . ?presence crm:P4_has_time-span ?ts . } ?ts crm:P82a_begin_of_the_begin ?bob_date_raw . OPTIONAL { ?ts crm:P82b_end_of_the_end ?eoe_date_raw_optional . } BIND(?bob_date_raw AS ?bob_date_final) BIND(COALESCE(?eoe_date_raw_optional, STRDT(STR(NOW()), xsd:dateTime)) AS ?eoe_date_final) FILTER (STRSTARTS(STR(?bob_date_final), "http://") = false && STRSTARTS(STR(?eoe_date_final), "http://") = false) FILTER (xsd:dateTime(?bob_date_final) <= xsd:dateTime(?eoe_date_final)) }'
+                                                template='{{> minMaxTimelineWrapperTemplate}}'
+                                              >
+                                                <template id='minMaxTimelineWrapperTemplate'>
+                                                  {{#each bindings}}
+                                                    <semantic-map-controls 
+                                                      id="builtwork-physical-phase-map-controls" 
+                                                      target-map-id="builtwork-physical-phase-map"
+                                                      timeline='{"mode": "normal", "min": {{#if minYear.value}}{{minYear.value}}{{else}}0{{/if}}, "max": {{#if maxYear.value}}{{maxYear.value}}{{else}}2026{{/if}}, "default": {{#if maxYear.value}}{{maxYear.value}}{{else}}2026{{/if}}, "locked": false}'
+                                                      features-options-enabled="true"
+                                                    ></semantic-map-controls>
+                                                  {{/each}}
+                                                </template>
+                                              </semantic-query>
+                                              </semantic-context>
+                                              <div style="height: 500px;">
+                                              <semantic-context repository="ephedra">
+                                                <semantic-map-advanced
+                                                  id="builtwork-physical-phase-map"
+                                                  year-filtering="true"
+                                                  target-controls='["builtwork-physical-phase-map-controls"]'
+                                                  selected-feature-style='{
+                                                      "color": "rgba(0, 128, 255, 0.7)",
+                                                      "borderColor": "rgba(0, 128, 255, 1)",
+                                                      "borderWidth": 3
+                                                    }'
+                                                  query='
+                                                  PREFIX brando: <http://brando.com/>
+                                                PREFIX crm:        <http://www.cidoc-crm.org/cidoc-crm/>
+  PREFIX rdfs:       <http://www.w3.org/2000/01/rdf-schema#>
+  PREFIX skos:       <http://www.w3.org/2004/02/skos/core#>
+  PREFIX xsd:        <http://www.w3.org/2001/XMLSchema#>
+  PREFIX veniss_sql: <http://www.researchspace.org/resource/system/service/veniss_sql#>
+  PREFIX rs_sql_sail:<http://www.researchspace.org/resource/system/sql#>
+
+  SELECT DISTINCT * WHERE {
+
+    SERVICE <http://www.researchspace.org/resource/system/repository/federation#geosql> {
+      ?root rs_sql_sail:hasQueryId "production_all" ;
+            veniss_sql:wkt  ?wkt ;
+            veniss_sql:bw_id ?bw_id ;
+            veniss_sql:t    ?t ;
+            veniss_sql:z    ?z .
+    }
+
+    VALUES ?original_subject { <{{node}}> }
+  
+    # Create a unique subject by combining original subject with bw_id
+    BIND(IRI(CONCAT(STR(?original_subject), "#", STR(?bw_id))) AS ?subject)
+
+    ?original_subject   crm:P196i_is_defined_by ?physical_changes .
+    ?physical_changes   crm:P166i_had_presence  ?phase .
+
+    ?phase              crm:P4_has_time-span        ?timespan ;
+                        crm:P138i_has_representation ?2drepresentation .
+
+    ?2drepresentation    rdfs:label ?bw_id .
+
+    OPTIONAL { ?timespan crm:P82a_begin_of_the_begin ?phase_bob_0 . }
+    OPTIONAL { ?timespan crm:P82b_end_of_the_end     ?phase_eoe_0 . }
+
+    BIND(COALESCE(?phase_bob_0, "0001-01-01"^^xsd:date) AS ?bob)
+    BIND(IF(BOUND(?phase_eoe_0), ?phase_eoe_0, STRDT(STR(NOW()), xsd:date)) AS ?eoe)
+
+    FILTER(?bob < ?eoe)
+
+    BIND(STRBEFORE(STR(?bob), "-") AS ?label_bob)
+    BIND(STRBEFORE(STR(?eoe), "-") AS ?label_eoe)
+  
+    # Format dates as DD-MM-YYYY for display
+    BIND(CONCAT(
+      SUBSTR(STR(?bob), 9, 2), "-",
+      SUBSTR(STR(?bob), 6, 2), "-",
+      SUBSTR(STR(?bob), 1, 4)
+    ) AS ?bob_formatted)
+  
+    BIND(CONCAT(
+      SUBSTR(STR(?eoe), 9, 2), "-",
+      SUBSTR(STR(?eoe), 6, 2), "-",
+      SUBSTR(STR(?eoe), 1, 4)
+    ) AS ?eoe_formatted)
+
+    ?original_subject rdfs:label ?name_full .
+    BIND(?name_full AS ?name)
+  }
+  ORDER BY DESC (?subject)
+  LIMIT 1000
+                                                '
+                                                map-options='{"crs":"EPSG:3857", "extent": [1358358.959761288, 5681238.026850056, 1385414.0522355612, 5705635.9345880805]}'
+                                                fix-zoom-level="12"
+                                                fix-center="[1370000.000000000, 5692800.000000000]"
+                                                tuple-template="{{> physicalPhaseMapDetails }}">
+
+                                                <template id="physicalPhaseMapDetails">
+                                                    <h4>{{name.value}}</h4>
+                                                    <p>
+                                                        <strong>From:</strong> {{bob_formatted.value}}<br/>
+                                                        <strong>To:</strong> {{eoe_formatted.value}}
+                                                    </p>
+                                                    <p><strong>2D Representation ID:</strong> {{bw_id.value}}</p>
+                                                    <p>
+                                                        <semantic-link iri="{{phase.value}}">View Phase Details</semantic-link><br/>
+                                                        <semantic-link iri="{{2drepresentation.value}}">View Representation Details</semantic-link>
+                                                    </p>
+                                                </template>
+                                                <tiles-layer
+                                                    thumbnail='/assets/images/ghybrid.jpg'
+                                                    url='http://mt0.google.com/vt/lyrs=y&hl=en&x={x}&y={y}&z={z}'
+                                                    identifier='GHybrid'
+                                                    name='Google Hybrid'
+                                                    level='basemap'
+                                                    author="Google"
+                                                    location=""
+                                                    year="2023">
+                                                </tiles-layer>
+                                                <tiles-layer
+                                                    thumbnail='/assets/images/basemaps_thumbnails_light.jpg'
+                                                    url='/proxy/mapbox/styles/v1/mapbox/light-v10/tiles/256/{z}/{x}/{y}'
+                                                    identifier='light'
+                                                    name='Light'
+                                                    level='basemap'
+                                                    author=""
+                                                    location=""
+                                                    year="">
+                                                </tiles-layer>
+                                            </semantic-map-advanced>
+                                            </semantic-context>
+                                              </div>
+                                            {{else}}
+                                            <!-- Placeholder when no builtwork exists -->
+                                            <div style="height: 500px; display: flex; align-items: center; justify-content: center; background-color: #f5f5f5; border-radius: 4px;">
+                                              <div style="text-align: center; color: #666;">
+                                                <i class="fa fa-map-o" style="font-size: 48px; color: #ccc; margin-bottom: 15px; display: block;"></i>
+                                                <p style="margin: 0; font-size: 14px;">
+                                                  The map will be displayed once the builtwork is saved<br/>
+                                                  and physical phases are added.
+                                                </p>
+                                              </div>
+                                            </div>
+                                            {{/if}}
+            </details>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Publishing</h3>
+              <div id="entity_completed">
+                <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
+              </div>
+              <div id="entity_publication_notes">
+                <semantic-form-text-input placeholder="Anything other editors should know" label="Notes" for="entity_publication_notes"></semantic-form-text-input>
+              </div>
+            </div>
+            {{#if node}}<p class="vf-record-uri">Record URI: {{node}}</p>{{/if}}
+          </details>
+        </aside>
+      </div>
+
+    </div>
+
+              [[> rsp:FormDefaultActions]]
+
+          </bs-panel>
+      </semantic-form>
+
+
+      {{#if node}}
+      <!-- ============================================================ -->
+      <!-- GIS import: generate physical phases from PostgreSQL         -->
+      <!-- ============================================================ -->
+      <!-- v10: Reverse-lookup approach.                                -->
+      <!-- The INSERT pattern in the field definition resolves the      -->
+      <!-- building IRI from the identifier (4th field in value).       -->
+      <!-- The form subject doesn't matter — the INSERT ignores it     -->
+      <!-- and uses the building found via reverse lookup.              -->
+      <!-- ============================================================ -->
+      <div style="margin-top: 24px; padding: 16px; border: 1px solid #e0e0e0; border-radius: 4px; background-color: #fafafa;">
+        <h3 style="margin-top: 0;">Genera fasi fisiche da GIS</h3>
+
+        <semantic-query
+          query='PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+                 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+                 SELECT ?identifier ?building WHERE {
+                   BIND(<{{node}}> AS ?building)
+                   ?building crm:P1_is_identified_by ?id .
+                   ?id rdfs:value ?identifier .
+                   FILTER NOT EXISTS {
+                     ?building crm:P196i_is_defined_by ?_sv .
+                     ?_sv crm:P166i_had_presence ?_pr .
+                     ?_pr crm:P4_has_time-span ?_ts .
+                     ?_ts crm:P82a_begin_of_the_begin ?_bob .
+                   }
+                 } LIMIT 1'
+          template='{{> gisOuterWrapper}}'>
+
+          <template id="gisOuterWrapper">
+            {{#if bindings.length}}
+              {{#each bindings}}
+                <semantic-context repository="ephedra">
+                  <semantic-query
+                    query='PREFIX veniss_sql: <http://www.researchspace.org/resource/system/service/veniss_sql#>
+                           PREFIX rs_sql_sail: <http://www.researchspace.org/resource/system/sql#>
+                           SELECT ?bw_id ?bob ?eoe
+                                  (CONCAT(STR(?bw_id), "|", STR(?bob), "|", STR(?eoe), "|", "{{identifier.value}}") AS ?value)
+                           WHERE {
+                             SERVICE <http://www.researchspace.org/resource/system/repository/federation#geosql> {
+                               ?r rs_sql_sail:hasQueryId "building_phases" ;
+                                  veniss_sql:bw_id_filter "{{identifier.value}}" ;
+                                  veniss_sql:bw_id ?bw_id ;
+                                  veniss_sql:bob ?bob ;
+                                  veniss_sql:eoe ?eoe .
+                             }
+                           }
+                           ORDER BY ?bob'
+                    template='{{> gisImportFormWithPreview}}'>
+
+                    <template id="gisImportFormWithPreview">
+                      {{#if bindings.length}}
+                        <p>
+                          Sono state rilevate <strong>{{bindings.length}}</strong> fase/fasi
+                          per il building <code>{{../identifier.value}}</code>:
+                        </p>
+                        <ul style="margin-bottom: 16px;">
+                          {{#each bindings}}
+                            <li>
+                              <code>{{bw_id.value}}</code>:
+                              {{bob.value}} &mdash;
+                              {{#if eoe.value}}{{eoe.value}}{{else}}<em>in corso</em>{{/if}}
+                            </li>
+                          {{/each}}
+                        </ul>
+
+                        <semantic-form
+                          post-action="reload"
+                          browser-persistence="false"
+                          persistence='{"type":"sparql","targetInsertGraphIri":"http://www.researchspace.org/resource/g/data","repository":"default"}'
+                          fields='[[fieldDefinitions
+                            gis_phases = "http://localhost:10214/container/fieldDefinitionContainer/building_import_gis_phases"
+                          ]]'>
+
+                          <semantic-form-hidden-input for="gis_phases"
+                            default-values='[{{#each bindings}}"{{value.value}}"{{#unless @last}},{{/unless}}{{/each}}]'>
+                          </semantic-form-hidden-input>
+
+                          <div style="display: flex; gap: 8px; margin-top: 8px;">
+                            <button name="submit" class="btn btn-primary">
+                              Genera fasi fisiche da GIS
+                            </button>
+                            <button name="reset" class="btn btn-default">Annulla</button>
+                          </div>
+                        </semantic-form>
+                      {{else}}
+                        <div class="alert alert-warning" style="margin-bottom: 0;">
+                          Nessuna fase rilevata da GIS per
+                          <code>{{../identifier.value}}</code>.
+                          Verifica che l'identifier del building corrisponda a un record
+                          presente in <code>production.get_building_phases(...)</code>.
+                        </div>
+                      {{/if}}
+                    </template>
+                  </semantic-query>
+                </semantic-context>
+              {{/each}}
+            {{else}}
+              <p style="margin-bottom: 0; color: #666;">
+                <em>Nessun import disponibile.</em>
+                Il building non ha un identifier oppure ha già delle fasi fisiche associate.
+                Per rigenerarle, eliminare prima quelle esistenti.
+              </p>
+            {{/if}}
+          </template>
+        </semantic-query>
+      </div>
+      {{/if}}
+
+  </bs-col>
+</bs-row>
+
+
+<style>
+  .inline-composite-2 .composite-input {
+      display: block !important;
+  }
+
+  .inline-composite-2 .composite-input>div {
+      display: inline-block;
+      width: 49% !important;
+      margin-right: 1px;
+  }
+
+
+  .inline-inputs-3 {
+      display: block !important;
+  }
+
+  .inline-inputs-3 > .semantic-form-input-decorator {
+      display: inline-block;
+      width: 30% !important;
+      margin-right: 1px;
+  }
+
+
+  .inline-inputs-2  > .semantic-form-input-decorator {
+      display: inline-block;
+      width: 40% !important;
+      margin-right: 5px;
+  }
+
+  .inline-inputs-3 > .semantic-form-input-decorator:nth-of-type(2) {
+    display: none;
+}
+
+.semantic-form {
+  overflow: visible !important;
+}
+
+  .page__content-container, .semantic-form {
+      overflow-y: visible !important;
+  }
+/* 
+  .cardinality-support__group-instance, .cardinality-support__single-instance, .SemanticTreeInput--inputAndButtons {
+    border: 1px solid rgba(29, 9, 110, 0.13)  !important;
+    padding: 5px !important;
+} */
+
+
+.SemanticMapControls--timeSliderContainer {
+    width: 400px;
+    left: 100px;
+    transform: none !important;
+    position: absolute;
+}
+
+.SemanticMapControls--mapControlsSidebar {
+  display: none !important;
+}
+
+</style>

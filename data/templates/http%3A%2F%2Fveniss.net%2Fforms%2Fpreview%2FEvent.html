@@ -1,0 +1,160 @@
+<semantic-form
+  persistence='{"type": "sparql", "targetInsertGraphIri": "{{#if scheme}}{{scheme}}{{else}}http://www.researchspace.org/resource/g/data{{/if}}", "repository":"{{#if scheme}}authorities{{else}}default{{/if}}"}'
+  new-subject-template="https://veniss.net/resource/event/{{{{raw}}}}{{UUID}}{{{{/raw}}}}"
+  fields='[[ fieldDefinitions
+    type                                = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+    has_type                            = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type" 
+    entity_formRecord                   = "http://www.researchspace.org/pattern/system/entity/formRecord"
+
+    entity_completed                        = "https://veniss.net/container/fieldDefinitionContainer/entity_is_complete"
+    entity_hide_image                       = "https://veniss.net/container/fieldDefinitionContainer/entity_hide_image"
+    entity_publication_notes                = "https://veniss.net/container/fieldDefinitionContainer/entity_publication_notes"  
+
+    entity_published                    = "https://veniss.net/container/fieldDefinitionContainer/entity_published"
+    entity_publication_notes            = "https://veniss.net/container/fieldDefinitionContainer/entity_publication_notes"
+    entity_island                       = "https://veniss.net/container/fieldDefinitionContainer/source_island"
+
+    event_label                         = "https://veniss.net/container/fieldDefinitionContainer/event_label"
+    event_date                          = "https://veniss.net/container/fieldDefinitionContainer/event_date"
+    event_synopsis                      = "https://veniss.net/container/fieldDefinitionContainer/event_synopsis"
+    event_typology                      = "https://veniss.net/container/fieldDefinitionContainer/event_typology"
+    event_entity                        = "https://veniss.net/container/fieldDefinitionContainer/event_entity"
+
+    event_relation                      = "https://veniss.net/container/fieldDefinitionContainer/event_relation"
+
+    entity_is_domain_of_relation_actor      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_actor"
+    entity_is_range_of_relation_actor       = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_actor"
+
+    entity_is_domain_of_relation_event       = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_event"
+    entity_is_range_of_relation_event      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_event"
+
+    entity_is_domain_of_relation_place      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_place"
+    entity_is_range_of_relation_place       = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_place"
+
+    entity_is_domain_of_relation_source     = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_source"
+    entity_is_range_of_relation_source      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_source"
+  ]]'
+  [[> rsp:FormDefaults]]
+>
+  <semantic-form-hidden-input for="type" default-values='["http://www.cidoc-crm.org/cidoc-crm/E5_Event", "https://veniss.net/ontology#Event"]'></semantic-form-hidden-input>
+  <semantic-form-hidden-input for="has_type" default-value="http://www.researchspace.org/resource/system/vocab/resource_type/Event"></semantic-form-hidden-input>
+
+  <div class="form-scroll-area">
+    <div class="container-fluid">
+
+      <div class="vf-layout vf-preview">
+
+        <div class="vf-main">
+
+          <section class="vf-section" id="vf-event-title">
+            <h3 class="vf-section__title">Title and type</h3>
+            <div id="event_label">
+              <semantic-form-text-input label="Title" multiline="true" placeholder="A short title for the event" for="event_label" languages='["en", "it"]'></semantic-form-text-input>
+            </div>
+        <div id="event_typology">
+          <semantic-form-tree-picker-input
+            scheme-page-button-config='{
+              "iri": "http://www.researchspace.org/resource/ThinkingFrames",
+              "view": "authority-list",
+              "scheme": "https://veniss.net/resource/vocab/event_types",
+              "tooltip": "Open list of terms"
+            }'
+            nested-form-template='{{{{raw}}}}{{> veniss_forms_vocab:Event nested=true editable=true mode="new" }}{{{{/raw}}}}'
+          
+           label="Typology" placeholder="Choose the type of event" for="event_typology"></semantic-form-tree-picker-input>
+        </div>
+          </section>
+
+          <section class="vf-section" id="vf-event-date">
+            <h3 class="vf-section__title">Date</h3>
+            <div id="event_date" class="vf-date">
+              <semantic-form-composite-input
+                label="Event date"
+                for='event_date'
+                new-subject-template="/date"
+                fields='[[fieldDefinitions
+                  time_primitive_day = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
+                  time_primitive_month = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
+                  time_primitive_year = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
+                  time_primitive_note = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_note"
+                ]]'>
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
+                <semantic-form-text-input label="note" placeholder="e.g. early spring 1420, before 1500" for="time_primitive_note"></semantic-form-text-input>
+              </semantic-form-composite-input>
+            </div>
+          </section>
+
+          <section class="vf-section" id="vf-event-what">
+            <h3 class="vf-section__title">What happened</h3>
+            <div id="event_synopsis">
+              <semantic-form-text-input label="Synopsis" multiline="true" placeholder="What happened, who was involved, what changed" for="event_synopsis" languages='["en", "it"]'></semantic-form-text-input>
+            </div>
+          </section>
+
+          <section class="vf-section" id="vf-event-mentions">
+            <h3 class="vf-section__title">Island and mentions</h3>
+            <semantic-form-select-input
+              for='entity_island'
+              label="Island"
+              placeholder="Select the island">
+            </semantic-form-select-input>
+            {{#unless node}}<p class="vf-hint">Save the event first to link people, events, places and sources.</p>{{/unless}}
+            {{#if node}}[[> "http://veniss.net/forms/preview/Relation" ]]{{/if}}
+            <bs-tabs class="vf-tabs" id="vf-event-tabs">
+              [[> rsp:FormMetadataTab]]
+            </bs-tabs>
+          </section>
+        </div>
+
+        <nav class="vf-index" aria-label="Form sections">
+          <details class="vf-index__box" open>
+            <summary class="vf-index__toggle" title="Show or hide the list of sections">Sections</summary>
+            <a class="vf-index__link" href="#vf-event-title"><span class="vf-index__text">Title and type</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-event-date"><span class="vf-index__text">Date</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-event-what"><span class="vf-index__text">What happened</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-event-mentions"><span class="vf-index__text">Island and mentions</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link vf-index__link--panel" href="#vf-event-panel"><span class="vf-index__text">Publishing</span></a>
+          </details>
+        </nav>
+
+        <aside class="vf-panel" id="vf-event-panel" aria-label="Publishing">
+          <details class="vf-panel__box" open>
+            <summary class="vf-panel__toggle" title="Show or hide this panel">Publishing</summary>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Publishing</h3>
+              <div id="entity_completed">
+                <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
+              </div>
+              <div id="entity_publication_notes">
+                <semantic-form-text-input placeholder="Anything other editors should know" label="Notes" for="entity_publication_notes"></semantic-form-text-input>
+              </div>
+            </div>
+          </details>
+        </aside>
+      </div>
+
+    </div>
+    <semantic-form-errors></semantic-form-errors>
+
+  </div>
+  [[> rsp:FormDefaultActions]]
+
+  <style>
+    .left-column{
+      border-right: 1px solid #ccc;
+      padding-right: 20px;
+      margin-right: 20px;
+    }
+
+    #event_entity .composite-input {
+      border-bottom: 1px solid lightgray;
+      padding-bottom: 25px;
+    }
+
+  </style>
+  
+</semantic-form>

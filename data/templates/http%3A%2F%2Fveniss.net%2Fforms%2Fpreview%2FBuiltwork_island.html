@@ -1,0 +1,262 @@
+<bs-row>
+    <bs-col xs=12>
+        <bs-panel>
+        <semantic-form new-subject-template='https://veniss.net/resource/builtwork/{{{{raw}}}}{{UUID}}{{{{/raw}}}}'
+            id='{{viewId}}-vocab-form' post-action="event" subject='{{node}}' fields="[[fieldDefinitions
+            type = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type'
+            full_name = 'https://veniss.net/container/fieldDefinitionContainer/builtwork_island_full_name'
+            island_label = 'https://veniss.net/container/fieldDefinitionContainer/builtwork_island_label'
+            island_geonames='https://veniss.net/container/fieldDefinitionContainer/geonames_island'
+            island_latitude='https://veniss.net/container/fieldDefinitionContainer/latitude_island'
+            island_longitude='https://veniss.net/container/fieldDefinitionContainer/longitude_island'
+
+            entity_formRecord                   = 'http://www.researchspace.org/pattern/system/entity/formRecord'
+
+    entity_is_domain_of_relation_actor      = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_actor'
+    entity_is_range_of_relation_actor       = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_actor'
+
+    entity_is_domain_of_relation_event       = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_event'
+    entity_is_range_of_relation_event      = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_event'
+
+    entity_is_domain_of_relation_place      = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_place'
+    entity_is_range_of_relation_place       = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_place'
+
+    entity_is_domain_of_relation_source     = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_source'
+    entity_is_range_of_relation_source      = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_source'
+
+    entity_completed                        = 'https://veniss.net/container/fieldDefinitionContainer/entity_is_complete'
+    entity_hide_image                       = 'https://veniss.net/container/fieldDefinitionContainer/entity_hide_image'
+    entity_publication_notes                = 'https://veniss.net/container/fieldDefinitionContainer/entity_publication_notes'
+
+
+            ]]">
+    <div class="container-fluid">
+
+      <div class="vf-layout vf-preview">
+
+        <div class="vf-main">
+
+          <semantic-form-recover-notification></semantic-form-recover-notification>
+          <semantic-form-errors></semantic-form-errors>
+          <semantic-form-hidden-input for="type" default-values='["https://veniss.net/ontology#Island","http://www.cidoc-crm.org/P53_Place"]'>
+          </semantic-form-hidden-input>
+
+          <section class="vf-section" id="vf-island-names">
+            <h3 class="vf-section__title">Names</h3>
+            <semantic-form-text-input for="full_name" placeholder="e.g. Isola di San Giorgio in Alga">
+            </semantic-form-text-input>
+            <semantic-form-text-input for="island_label"
+              placeholder="lowercase letters only, e.g. sangiorgioinalga"></semantic-form-text-input>
+            <small class="text-muted">Used to find the island's shapes on the map. Lowercase letters only.</small>
+          </section>
+
+          <section class="vf-section" id="vf-island-location">
+            <h3 class="vf-section__title">Location</h3>
+            <div class="vf-grid vf-grid--date">
+              <semantic-form-text-input for="island_latitude" placeholder="e.g. 45.4127">
+              </semantic-form-text-input>
+              <semantic-form-text-input for="island_longitude" placeholder="e.g. 12.3051">
+              </semantic-form-text-input>
+            </div>
+            <semantic-form-text-input for="island_geonames" placeholder="e.g. 3164603"></semantic-form-text-input>
+                        {{#if node}}
+                        <semantic-query query='
+                            SELECT ?item ?label ?longitude_label ?latitude_label ?geonames_label ?node {
+                            ?node a <https://veniss.net/ontology#Island>.
+                            ?node rdfs:label ?label.
+
+                            OPTIONAL {
+                                ?node crm:P87_is_identified_by ?latitude.
+                                ?latitude crm:P2_has_type <https://veniss.net/ontology#latitude>.
+                                ?latitude rdfs:label ?latitude_label. 
+                                ?node crm:P87_is_identified_by ?longitude.
+                                ?longitude crm:P2_has_type <https://veniss.net/ontology#longitude>.
+                                ?longitude rdfs:label ?longitude_label. 
+                              }
+                              OPTIONAL {
+                                ?node crm:P48_has_preferred_identifier ?geonames_identifier.
+                                ?geonames_identifier rdfs:label ?geonames_label.
+                              }
+
+                            BIND(<{{node}}> as ?node).
+                        }' template='{{> island_location_template}}'>
+                            <template id='island_location_template'>
+                                {{#each bindings}}
+                                <p></p>
+                                <div style="height:400px; width: 100%;">
+                                    <semantic-map id='location_map' query='SELECT ?lat ?lng ?description ?link ?node WHERE {
+                                        VALUES(?lat ?lng ?description ?link) {
+                                        ("{{latitude_label.value}}" "{{longitude_label.value}}" "{{node.value}}" <http://www.wikidata.org/entity/Q22132500>)
+                                  }
+                                }'>
+                                    </semantic-map>
+                                </div>
+                                {{/each}}
+                            </template>
+                        </semantic-query>
+                        {{/if}}
+          </section>
+
+          <section class="vf-section" id="vf-island-phases">
+            <h3 class="vf-section__title">Island phases</h3>
+            {{#unless node}}<p class="vf-hint">The phases map appears once the island is saved.</p>{{/unless}}
+                        {{#if node}}
+                        <semantic-query query='SELECT ?item ?label {
+                            <{{node}}> rdfs:label ?label.
+                            } LIMIT 1' template='{{> phases}}'>
+                            <template id='phases'>
+        
+                                {{#each bindings}}
+                                <p></p>
+
+                                <div style='height: 500px;'>
+                                    <semantic-map-controls 
+                                        id="island-phases-map-controls" 
+                                        target-map-id="island-phases-map"
+                                        timeline='{"mode": "normal", "min": 1500, "max": 2025, "default": 2023, "locked": false}'
+                                        features-options-enabled="true"
+                                    ></semantic-map-controls>
+                                    <semantic-context repository="ephedra">
+                                        <semantic-map-advanced
+                                            id="island-phases-map"
+                                            year-filtering="true"
+                                            target-controls='["island-phases-map-controls"]'
+                                            selected-feature-style='{
+                                                "color": "rgba(0, 128, 255, 0.7)",
+                                                "borderColor": "rgba(0, 128, 255, 1)",
+                                                "borderWidth": 3
+                                            }'
+                                            query='
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX veniss_sql: <http://www.researchspace.org/resource/system/service/veniss_sql#>
+PREFIX rs_sql_sail: <http://www.researchspace.org/resource/system/sql#>
+
+SELECT DISTINCT ?subject ?wkt ?bw_id ?bob ?eoe ?bob_formatted ?eoe_formatted ?name WHERE {
+  
+  SERVICE <http://www.researchspace.org/resource/system/repository/federation#geosql> {
+    ?root rs_sql_sail:hasQueryId "{{label.value}}_island_shapes_temporal" ;
+          veniss_sql:wkt ?wkt ;
+          veniss_sql:bw_id ?bw_id ;
+          veniss_sql:bob ?bob ;
+          veniss_sql:eoe ?eoe .
+  }
+  
+  # Create a unique subject for each island phase
+  BIND(IRI(CONCAT("https://veniss.net/resource/island/{{label.value}}/phase/", ?bw_id)) AS ?subject)
+  
+  # Format dates for display
+  BIND(CONCAT("01-01-", ?bob) AS ?bob_formatted)
+  BIND(CONCAT("31-12-", ?eoe) AS ?eoe_formatted)
+  
+  # Create a descriptive name
+  BIND(CONCAT("{{label.value}} - Phase ", ?bw_id, " (", ?bob, "-", ?eoe, ")") AS ?name)
+}
+ORDER BY ?bw_id
+                                            '
+                                            map-options='{"crs":"EPSG:3857", "extent": [1358358.959761288, 5681238.026850056, 1385414.0522355612, 5705635.9345880805]}'
+                                            fix-zoom-level="12"
+                                            tuple-template="{{> islandPhaseMapDetails }}">
+                                            
+                                            <template id="islandPhaseMapDetails">
+                                                <h4>{{name.value}}</h4>
+                                                <p>
+                                                    <strong>From:</strong> {{bob_formatted.value}}<br/>
+                                                    <strong>To:</strong> {{eoe_formatted.value}}
+                                                </p>
+                                                <p><strong>Phase ID:</strong> {{bw_id.value}}</p>
+                                            </template>
+                                            
+                                            <tiles-layer
+                                                thumbnail='/assets/images/ghybrid.jpg'
+                                                url='http://mt0.google.com/vt/lyrs=y&hl=en&x={x}&y={y}&z={z}'
+                                                identifier='GHybrid'
+                                                name='Google Hybrid'
+                                                level='basemap'
+                                                author="Google"
+                                                location=""
+                                                year="2023">
+                                            </tiles-layer>
+                                            <tiles-layer
+                                                thumbnail='/assets/images/basemaps_thumbnails_light.jpg'
+                                                url='/proxy/mapbox/styles/v1/mapbox/light-v10/tiles/256/{z}/{x}/{y}'
+                                                identifier='light'
+                                                name='Light'
+                                                level='basemap'
+                                                author=""
+                                                location=""
+                                                year="">
+                                            </tiles-layer>
+                                        </semantic-map-advanced>
+                                    </semantic-context>
+                                </div>
+                                {{/each}}
+                            </template>
+                        </semantic-query>
+                        {{/if}}
+          </section>
+        </div>
+
+        <nav class="vf-index" aria-label="Form sections">
+          <details class="vf-index__box" open>
+            <summary class="vf-index__toggle" title="Show or hide the list of sections">Sections</summary>
+            <a class="vf-index__link" href="#vf-island-names"><span class="vf-index__text">Names</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-island-location"><span class="vf-index__text">Location</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-island-phases"><span class="vf-index__text">Island phases</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link vf-index__link--panel" href="#vf-island-panel"><span class="vf-index__text">Publishing</span></a>
+          </details>
+        </nav>
+
+        <aside class="vf-panel" id="vf-island-panel" aria-label="Publishing">
+          <details class="vf-panel__box" open>
+            <summary class="vf-panel__toggle" title="Show or hide this panel">Publishing</summary>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Publishing</h3>
+              <div id="entity_completed">
+                <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
+              </div>
+              <div id="entity_publication_notes">
+                <semantic-form-text-input placeholder="Anything other editors should know" label="Notes" for="entity_publication_notes"></semantic-form-text-input>
+              </div>
+            </div>
+            {{#if node}}<p class="vf-record-uri">Record URI: {{node}}</p>{{/if}}
+          </details>
+        </aside>
+      </div>
+
+    </div>
+
+        </semantic-form>
+        [[> rsp:FormDefaultActions]]
+    </bs-panel>
+    </bs-col>
+</bs-row>
+
+<style>
+    .inline-composite .composite-input {
+        display: block !important;
+    }
+
+    .inline-composite .composite-input>div {
+        display: inline-block;
+        width: 49% !important;
+        margin-right: 1px;
+    }
+
+    .page__content-container {
+        overflow-y: auto !important;
+    }
+
+    .timeSliderContainer {
+        width: 100%;
+        height: 100px;
+        display:block;
+        position: relative;
+    }
+
+    .yearLabel {
+        display: none;
+    }
+
+</style>

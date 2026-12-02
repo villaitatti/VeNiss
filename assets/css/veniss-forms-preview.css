@@ -1,0 +1,888 @@
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap");
+
+/* ===========================================================================
+   VeNiss forms: sectioned layout PREVIEW (data/templates/…forms%2Fpreview%2F*)
+
+   Every rule is scoped to .vf-preview, the class on each preview form's
+   layout root (<div class="vf-layout vf-preview">). The live forms
+   (veniss_forms:*) never carry it, so nothing here reaches them; their
+   styles stay in veniss-forms.css. To go live, merge this file into
+   veniss-forms.css and copy the preview templates over the live ones.
+   =========================================================================== */
+
+.vf-preview {
+  --vf-paper: #eff1f4; /* a step darker than the platform page (#f7f7fa) */
+}
+
+
+/* New sectioned layout only (forms/preview/*): the live forms keep the
+   platform look until the preview is approved. */
+.semantic-form:has(.vf-preview) {
+  font-family: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Platform inputs and buttons set their own font. */
+.semantic-form:has(.vf-preview) :is(input, textarea, select, button, .Select, .btn) {
+  font-family: inherit;
+}
+
+.semantic-form:has(.vf-preview) .semantic-form-input-decorator__input,
+.semantic-form:has(.vf-preview) .cardinality-support__group-instance {
+  min-width: 0;
+}
+
+/* Same floor, set again by the resource editor (styling/_resourceEditView.scss)
+   with a longer selector. */
+.resource-editView-container .resource-editView-form-container .semantic-form:has(.vf-preview) .select-text-field .Select,
+.resource-editView-container .resource-editView-form-container .semantic-form:has(.vf-preview) .SemanticTreeInput--inputAndButtons,
+.resource-editView-container .resource-editView-form-container .semantic-form:has(.vf-preview) .autocomplete-text-field__select {
+  min-width: 0;
+}
+
+.semantic-form:has(.vf-preview) .SemanticTreeInput--holder {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* Long selected terms (archive paths) shrink with an ellipsis. */
+.semantic-form:has(.vf-preview) .SemanticTreeInput--textInput,
+.semantic-form:has(.vf-preview) .RemovableBadge {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.semantic-form:has(.vf-preview) .RemovableBadge__content {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Picker + "New" + vocabulary buttons wrap instead of overflowing. */
+.semantic-form:has(.vf-preview) .SemanticTreeInput--inputAndButtons,
+.semantic-form:has(.vf-preview) .autocomplete-text-field__main-row,
+.semantic-form:has(.vf-preview) .semantic-form-tree-picker-input {
+  flex-wrap: wrap;
+}
+
+/* Narrow windows: drop the language below the text instead of squeezing it. */
+.semantic-form:has(.vf-preview) .plain-text-field__inputs:has(.plain-text-field__language) {
+  flex-wrap: wrap;
+}
+.semantic-form:has(.vf-preview) .plain-text-field__inputs > .plain-text-field__text,
+.semantic-form:has(.vf-preview) .plain-text-field__inputs > .form-group {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+/* Keep the text box inside its cell so it ends where the × starts. */
+.semantic-form:has(.vf-preview) .plain-text-field__inputs > .form-group .form-control {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Help (?) button: one input high, not stretched to the field's height. */
+.semantic-form:has(.vf-preview) .semantic-form-input-decorator__description-icon {
+  align-self: flex-start;
+  box-sizing: border-box;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.semantic-form:has(.vf-preview) .cardinality-support__group-instance {
+  background: #fff;
+}
+
+/* --- Sections layout (vf-*) -------------------------------------------------
+   Forms are one scrolling page of named sections instead of tabs:
+
+     nav.vf-index    jump links to each section
+     div.vf-main     section.vf-section > h3.vf-section__title + fields
+     aside.vf-panel  images (collapsible <details>), rights, publishing
+
+   Width comes from the form container (frames resize independently of the
+   window): one column under 760px, main + panel up to 1100px, then the index
+   gets its own column. The panel and index stick inside .form-scroll-area,
+   the platform's scroll container. */
+
+.semantic-form .vf-preview.vf-layout {
+  --vf-index-w: 190px;
+  --vf-panel-w: minmax(250px, 25%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "index" "main" "panel";
+  align-items: stretch;
+  background: #fff;
+  border: 1px solid var(--vf-line);
+  border-radius: 8px;
+  overflow: clip; /* rounds the grey panel corners; unlike hidden, keeps sticky working */
+}
+
+/* A folded index or panel leaves a thin strip and gives its width back. */
+.semantic-form .vf-preview.vf-layout:has(> .vf-index > .vf-index__box:not([open])) {
+  --vf-index-w: 32px;
+}
+
+.semantic-form .vf-preview.vf-layout:has(> .vf-panel > .vf-panel__box:not([open])) {
+  --vf-panel-w: 32px;
+}
+
+/* Island's form sits in a flex wrapper that shrinks the container to fit;
+   Bootstrap's 15px gutters are not needed around the grid. */
+.semantic-form .container-fluid:has(> .vf-preview) {
+  width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Building and island forms are wrapped by the platform in a bare .row whose
+   -15px gutters overflow the clipped editor container. */
+.resource-editView-form-container > .row:has(.vf-preview) {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Building and island forms sit in two framed panels (the platform's and the
+   template's <bs-panel>); drop the frames so they match the other forms. */
+.resource-editView-form-container .panel:has(.vf-preview) {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  margin-bottom: 0;
+}
+
+.resource-editView-form-container .panel-body:has(.vf-preview) {
+  padding: 0;
+  border: 0;
+}
+
+
+.semantic-form .vf-preview .vf-index { grid-area: index; min-width: 0; }
+.semantic-form .vf-preview .vf-main  { grid-area: main; min-width: 0; }
+.semantic-form .vf-preview .vf-panel { grid-area: panel; min-width: 0; scroll-margin-top: 8px; }
+
+/* Index: comes after the fields in the markup so the counters below are
+   known when it renders; the grid puts it first. A wrapping row of links on
+   narrow and medium frames. */
+.semantic-form .vf-preview .vf-index {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vf-line);
+}
+
+.semantic-form .vf-preview .vf-main {
+  padding: 0 16px 16px;
+}
+
+.semantic-form .vf-preview .vf-panel {
+  padding: 14px 16px 16px;
+  background: var(--vf-paper);
+  border-top: 1px solid var(--vf-line);
+}
+
+.semantic-form .vf-preview .vf-index__link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 6px 6px 0 0;
+  padding: 3px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--vf-muted);
+  text-decoration: none;
+  border: 1px solid var(--vf-line);
+  border-radius: 999px;
+}
+
+.semantic-form .vf-preview .vf-index__link:hover,
+.semantic-form .vf-preview .vf-index__link:focus-visible {
+  color: var(--vf-accent);
+  border-color: var(--vf-accent);
+  text-decoration: none;
+}
+
+/* Filled fields out of all visible fields, per section. A field is a
+   labelled input that is not inside another labelled one (dates and
+   composites count once); hidden tabs and switch cases are not counted. */
+.semantic-form .vf-preview .vf-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--vf-muted);
+  white-space: nowrap;
+}
+
+.semantic-form .vf-preview.vf-layout {
+  counter-reset: vf-f1 vf-t1 vf-f2 vf-t2 vf-f3 vf-t3 vf-f4 vf-t4 vf-f5 vf-t5 vf-f6 vf-t6;
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(1) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
+  counter-increment: vf-t1;
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(1) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
+  counter-increment: vf-t1 vf-f1;
+}
+
+.semantic-form .vf-preview .vf-index__link:nth-of-type(1) .vf-count::after {
+  content: counter(vf-f1) " of " counter(vf-t1);
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(2) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
+  counter-increment: vf-t2;
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(2) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
+  counter-increment: vf-t2 vf-f2;
+}
+
+.semantic-form .vf-preview .vf-index__link:nth-of-type(2) .vf-count::after {
+  content: counter(vf-f2) " of " counter(vf-t2);
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(3) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
+  counter-increment: vf-t3;
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(3) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
+  counter-increment: vf-t3 vf-f3;
+}
+
+.semantic-form .vf-preview .vf-index__link:nth-of-type(3) .vf-count::after {
+  content: counter(vf-f3) " of " counter(vf-t3);
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(4) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
+  counter-increment: vf-t4;
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(4) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
+  counter-increment: vf-t4 vf-f4;
+}
+
+.semantic-form .vf-preview .vf-index__link:nth-of-type(4) .vf-count::after {
+  content: counter(vf-f4) " of " counter(vf-t4);
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(5) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
+  counter-increment: vf-t5;
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(5) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
+  counter-increment: vf-t5 vf-f5;
+}
+
+.semantic-form .vf-preview .vf-index__link:nth-of-type(5) .vf-count::after {
+  content: counter(vf-f5) " of " counter(vf-t5);
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(6) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
+  counter-increment: vf-t6;
+}
+
+.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(6) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
+  counter-increment: vf-t6 vf-f6;
+}
+
+.semantic-form .vf-preview .vf-index__link:nth-of-type(6) .vf-count::after {
+  content: counter(vf-f6) " of " counter(vf-t6);
+}
+
+/* "Images and publishing" link: only needed while the panel sits below. */
+@container veniss-form (min-width: 760px) {
+  .semantic-form .vf-preview .vf-index__link--panel {
+    display: none;
+  }
+}
+
+/* Sections */
+.semantic-form .vf-preview .vf-section {
+  padding: 4px 0 24px;
+  scroll-margin-top: 8px;
+}
+
+.semantic-form .vf-preview .vf-section + .vf-section {
+  border-top: 1px solid var(--vf-line);
+}
+
+.semantic-form .vf-preview .vf-section__title {
+  margin: 20px 0 0;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--vf-ink);
+}
+
+.semantic-form .vf-preview .vf-hint {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--vf-muted);
+}
+
+/* Two fields side by side when there is room, stacked otherwise. */
+.semantic-form .vf-preview .vf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 0 16px;
+}
+
+.semantic-form .vf-preview .vf-grid--date {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  gap: 0 8px;
+}
+
+/* Same top margin for every field in a row (a rule above zeroes it for the
+   first field of a repeated group only). */
+.semantic-form .vf-preview .vf-grid > .semantic-form-input-decorator > .semantic-form-input-decorator__header {
+  margin-top: 16px;
+}
+
+.semantic-form .vf-preview .cardinality-support__group-instance .vf-grid > .semantic-form-input-decorator > .semantic-form-input-decorator__header {
+  margin-top: 0;
+}
+
+/* Bootstrap help text under a field. */
+.semantic-form .vf-preview .vf-section small.text-muted {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+/* Sub-heading inside a section (Building: type, use, function). */
+.semantic-form .vf-preview .vf-subtitle {
+  margin: 20px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vf-ink);
+}
+
+.semantic-form .vf-preview .vf-record-uri {
+  margin: 12px 2px 0;
+  font-size: 12px;
+  color: var(--vf-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Building map in the panel: the template pins the time slider at 400px
+   wide, 100px from the left, which overflows a narrow panel. */
+.semantic-form .vf-preview .vf-map .SemanticMapControls--timeSliderContainer {
+  left: 8px;
+  right: 8px;
+  width: auto;
+}
+
+/* Building phase row: the template's .inline-inputs-3/-2 give each field a
+   fixed 30% / 40% width, too small for dates. Wrap instead. */
+.semantic-form .vf-preview .vf-section .inline-inputs-3,
+.semantic-form .vf-preview .vf-section .inline-inputs-2 {
+  display: flex !important;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.semantic-form .vf-preview .vf-section .inline-inputs-3 > .semantic-form-input-decorator {
+  flex: 1 1 180px;
+  width: auto !important;
+  min-width: 0;
+  margin-right: 0;
+}
+
+.semantic-form .vf-preview .vf-section .inline-inputs-3 > .semantic-form-input-decorator:first-child {
+  flex: 2 1 300px;
+}
+
+/* Building uses: type + dates, 49% each in the template. */
+.semantic-form .vf-preview .vf-section .inline-composite-2 .composite-input {
+  display: flex !important;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.semantic-form .vf-preview .vf-section .inline-composite-2 .composite-input > div {
+  flex: 1 1 280px;
+  width: auto !important;
+  min-width: 0;
+  margin-right: 0;
+}
+
+.semantic-form .vf-preview .vf-section .inline-composite-2 .composite-input .composite-input > div {
+  flex-basis: 130px;
+}
+
+.semantic-form .vf-preview .vf-section .inline-inputs-2 > .semantic-form-input-decorator {
+  flex: 1 1 120px;
+  width: auto !important;
+  min-width: 0;
+  margin-right: 0;
+}
+
+/* One label line per row: the row gap spaces wrapped fields instead. */
+.semantic-form .vf-preview .vf-section :is(.inline-inputs-3, .inline-inputs-2, .inline-composite-2 .composite-input) > .semantic-form-input-decorator > .semantic-form-input-decorator__header {
+  margin-top: 0;
+}
+
+/* Bottom tabs (related entities, metadata). Not id="tabs", which carries a
+   500px min-height (veniss.css) and the editor's flex rules. */
+.semantic-form .vf-preview .vf-tabs {
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 20px;
+}
+
+/* Panel boxes */
+
+.semantic-form .vf-preview .vf-index__toggle,
+.semantic-form .vf-preview .vf-panel__toggle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vf-muted);
+}
+
+.semantic-form .vf-preview .vf-panel__box[open] > .vf-panel__toggle {
+  margin-bottom: 10px;
+}
+
+.semantic-form .vf-preview .vf-box + .vf-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--vf-line);
+}
+
+.semantic-form .vf-preview .vf-box__title {
+  margin: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--vf-ink);
+}
+
+.semantic-form .vf-preview .vf-box .semantic-form-input-decorator__header {
+  margin-top: 12px;
+}
+
+/* Collapsible images box. Mirador's normalize sets summary to block, which
+   drops the native marker, so the marker is drawn here. */
+.semantic-form .vf-preview :is(.vf-visual, .vf-index__box, .vf-panel__box) > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.semantic-form .vf-preview :is(.vf-visual, .vf-index__box, .vf-panel__box) > summary::-webkit-details-marker {
+  display: none;
+}
+
+.semantic-form .vf-preview :is(.vf-visual, .vf-index__box, .vf-panel__box) > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 3px;
+  border: solid var(--vf-muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.semantic-form .vf-preview :is(.vf-visual, .vf-index__box, .vf-panel__box)[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.semantic-form .vf-preview :is(.vf-visual, .vf-index__box, .vf-panel__box) > summary:focus-visible {
+  outline: 2px solid var(--vf-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.semantic-form .vf-preview .vf-visual[open] > summary {
+  margin-bottom: 8px;
+}
+
+/* The sidebar partial brings its own headings and card; the box replaces
+   them. Its view and preview buttons stay. */
+.semantic-form .vf-preview .vf-visual .form-details-assets-container > .customFormHeader,
+.semantic-form .vf-preview .vf-visual .form-tabs-subtabs-content--title > h4 {
+  display: none;
+}
+
+.semantic-form .vf-preview .vf-visual .form-tabs-subtabs-content--title {
+  justify-content: flex-end;
+}
+
+.semantic-form .vf-preview .vf-visual .form-details-assets-container .page__section-container {
+  padding: 0 !important;
+  border: 0;
+}
+
+/* Unwrap the partial's card and tab frames so the "More images" toggle can
+   sit between the main image and the other images, on the rail's grey. */
+.semantic-form .vf-preview .vf-visual__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.semantic-form .vf-preview .vf-visual__body :is(.form-details-assets-container, .form-assetView-tabs, .page__section-container, .tab-content, .tab-pane.active, .tab-pane.active > .tab-pane-content) {
+  display: contents !important; /* the partial sets display:flex inline */
+}
+
+.semantic-form .vf-preview .vf-visual__body .form-tabs-subtabs-content--title {
+  padding: 0;
+  border: 0;
+}
+
+.semantic-form .vf-preview .vf-visual__body .vf-more {
+  order: 1;
+  margin: 0;
+}
+
+.semantic-form .vf-preview .vf-visual__body .tab-pane-content > .dragAndDrop-input-container ~ .dragAndDrop-input-container {
+  order: 2;
+}
+
+.semantic-form .vf-preview .vf-visual .dragAndDrop-input-container .DragAndDropInput--itemArea {
+  background: #fff;
+}
+
+.semantic-form .vf-preview .vf-visual .dragAndDrop-input-container .DragAndDropInput--itemArea:hover {
+  background: var(--vf-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .semantic-form .vf-preview :is(.vf-visual, .vf-index__box, .vf-panel__box) > summary::before {
+    transition: none;
+  }
+}
+
+/* "More images" (platform partial, right after the main image) stays
+   folded behind the toggle under it. Hidden with visibility, not display,
+   so its images still count. */
+.semantic-form .vf-preview .vf-visual {
+  counter-reset: vf-more;
+}
+
+/* The other images are the second drop field of the pane (matched by position
+   too, in case the field link is missing). */
+.semantic-form .vf-preview .vf-visual :is(.semantic-form-input-decorator:has(> .semantic-form-input-decorator__header a[href$="entity%2Fimages"]), .tab-pane-content > .dragAndDrop-input-container ~ .dragAndDrop-input-container) .resource-card {
+  counter-increment: vf-more;
+}
+
+.semantic-form .vf-preview .vf-visual :is(.semantic-form-input-decorator:has(> .semantic-form-input-decorator__header a[href$="entity%2Fimages"]), .tab-pane-content > .dragAndDrop-input-container ~ .dragAndDrop-input-container > .semantic-form-input-decorator) > .semantic-form-input-decorator__header {
+  display: none;
+}
+
+.semantic-form .vf-preview .vf-visual:has(.vf-more__input:not(:checked)) :is(.semantic-form-input-decorator:has(> .semantic-form-input-decorator__header a[href$="entity%2Fimages"]), .tab-pane-content > .dragAndDrop-input-container ~ .dragAndDrop-input-container) {
+  visibility: hidden;
+  height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.semantic-form .vf-preview .vf-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vf-ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.semantic-form .vf-preview .vf-more__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.semantic-form .vf-preview .vf-more__text::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 9px 2px 3px;
+  border: solid var(--vf-muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.semantic-form .vf-preview .vf-more__input:checked + .vf-more__text::before {
+  transform: rotate(45deg);
+}
+
+.semantic-form .vf-preview .vf-more__text::after {
+  content: " (" counter(vf-more) ")";
+  font-weight: 400;
+  color: var(--vf-muted);
+}
+
+.semantic-form .vf-preview .vf-more__input:focus-visible + .vf-more__text {
+  outline: 2px solid var(--vf-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Checkboxes: box first, label beside it. */
+.semantic-form:has(.vf-preview) .semantic-form-input-decorator:has(> .semantic-form-input-decorator__container .semantic-form-checkbox-input) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  margin-top: 10px;
+}
+
+.semantic-form:has(.vf-preview) .semantic-form-input-decorator:has(> .semantic-form-input-decorator__container .semantic-form-checkbox-input) > .semantic-form-input-decorator__header {
+  grid-area: 1 / 2;
+  margin: 0 !important;
+}
+
+.semantic-form:has(.vf-preview) .semantic-form-input-decorator:has(> .semantic-form-input-decorator__container .semantic-form-checkbox-input) > .semantic-form-input-decorator__container {
+  grid-area: 1 / 1;
+}
+
+.semantic-form:has(.vf-preview) .semantic-form-input-decorator:has(> .semantic-form-input-decorator__container .semantic-form-checkbox-input) :is(.semantic-form-checkbox-input__label, .semantic-form-checkbox-input__checkbox) {
+  margin: 0;
+}
+
+.semantic-form:has(.vf-preview) .semantic-form-input-decorator:has(> .semantic-form-input-decorator__container .semantic-form-checkbox-input) > .semantic-form-validation-messages {
+  grid-column: 1 / -1;
+}
+
+/* Related entities (Relation.html): each link is one compact row, the
+   linked record next to its role; "from this record" above "from others". */
+.semantic-form .vf-preview .vf-rel {
+  container: vf-rel / inline-size;
+}
+
+/* Wrap the four tabs on narrow windows instead of hiding them in a scroller. */
+.semantic-form .vf-preview .vf-rel > .nav-tabs {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.semantic-form .vf-preview .vf-rel > .nav-tabs > li {
+  padding: 0;
+}
+
+.semantic-form .vf-preview .vf-rel > .nav-tabs > li > a {
+  padding: 8px 14px;
+}
+
+.semantic-form .vf-preview .vf-rel > .tab-content > .tab-pane > .row {
+  margin: 0;
+}
+
+.semantic-form .vf-preview .vf-rel > .tab-content > .tab-pane > .row > [class*="col-"] {
+  float: none;
+  width: auto;
+  padding: 0;
+}
+
+.semantic-form .vf-preview .vf-rel__heading {
+  margin: 18px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vf-muted);
+}
+
+.semantic-form .vf-preview .vf-rel .cardinality-support__group-instance {
+  align-items: flex-start;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid var(--vf-line);
+  border-radius: 6px;
+}
+
+/* !important: the editor's .composite-input is a flex column
+   (_resourceEditView.scss, nested five levels deep). */
+.semantic-form .vf-preview .vf-rel .composite-input {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 12px;
+  width: 100%;
+}
+
+@container vf-rel (min-width: 460px) {
+  .semantic-form .vf-preview .vf-rel .composite-input {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.semantic-form .vf-preview .vf-rel .composite-input > .row {
+  min-width: 0;
+  margin: 0;
+}
+
+.semantic-form .vf-preview .vf-rel .composite-input > .row > [class*="col-"] {
+  float: none;
+  width: auto;
+  margin-left: 0;
+  padding: 0;
+}
+
+/* The link's own decorator only holds a help icon and its messages. */
+.semantic-form .vf-preview .vf-rel .composite-input > .semantic-form-input-decorator:first-child {
+  grid-column: 1 / -1;
+}
+
+.semantic-form .vf-preview .vf-rel .composite-input > .semantic-form-input-decorator:first-child:not(:has(.semantic-form-validation-messages *)) {
+  display: none;
+}
+
+.semantic-form .vf-preview .vf-rel .composite-input .semantic-form-input-decorator__header {
+  margin-top: 0;
+}
+
+/* Linked record: a one-line chip (type, name, actions) instead of the
+   150x190 card. */
+.semantic-form .vf-preview .vf-rel .DragAndDropInput--holder,
+.semantic-form .vf-preview .vf-rel .DragAndDropInput--itemArea,
+.semantic-form .vf-preview .vf-rel .DragAndDropInput--itemArea > div,
+.semantic-form .vf-preview .vf-rel .DragAndDropInput--itemArea > div > div {
+  width: 100%;
+  height: auto;
+}
+
+.semantic-form .vf-preview .vf-rel .resource-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100% !important; /* platform card size is fixed at 150x190 */
+  height: auto !important;
+  min-height: 36px;
+  padding: 4px 4px 4px 10px;
+}
+
+.semantic-form .vf-preview .vf-rel .resource-card__media-container {
+  display: none;
+}
+
+.semantic-form .vf-preview .vf-rel .resource-card__footer {
+  flex: 1;
+  min-width: 0;
+  order: 1;
+  padding: 0;
+}
+
+.semantic-form .vf-preview .vf-rel .resource-card__header-actions {
+  flex: none;
+  width: auto;
+  height: auto;
+  position: static;
+  order: 2;
+}
+
+/* Medium frame: fields on the left, panel on the right. */
+@container veniss-form (min-width: 760px) {
+  .semantic-form .vf-preview.vf-layout {
+    grid-template-columns: minmax(0, 1fr) var(--vf-panel-w);
+    grid-template-areas: "index index" "main panel";
+  }
+
+  .semantic-form .vf-preview .vf-main {
+    padding: 0 24px 24px;
+  }
+
+  .semantic-form .vf-preview .vf-panel {
+    border-top: 0;
+    border-left: 1px solid var(--vf-line);
+  }
+
+  /* The column stays full height and grey; its content sticks. */
+  .semantic-form .vf-preview .vf-panel__box {
+    position: sticky;
+    top: 0;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+  }
+
+  .semantic-form .vf-preview .vf-panel:has(> .vf-panel__box:not([open])) {
+    padding: 14px 0;
+  }
+}
+
+/* Wide frame: index gets its own sticky column. */
+@container veniss-form (min-width: 1100px) {
+  .semantic-form .vf-preview.vf-layout {
+    grid-template-columns: var(--vf-index-w) minmax(0, 1fr) var(--vf-panel-w);
+    grid-template-areas: "index main panel";
+  }
+
+  .semantic-form .vf-preview .vf-index {
+    padding: 14px 10px;
+    border-bottom: 0;
+    border-right: 1px solid var(--vf-line);
+  }
+
+  .semantic-form .vf-preview .vf-index:has(> .vf-index__box:not([open])) {
+    padding: 14px 0;
+  }
+
+  .semantic-form .vf-preview .vf-index__box {
+    position: sticky;
+    top: 14px;
+  }
+
+  .semantic-form .vf-preview .vf-index__link {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    padding: 7px 8px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--vf-ink);
+    border: 0;
+    border-radius: 4px;
+  }
+
+  .semantic-form .vf-preview .vf-index__link:hover,
+  .semantic-form .vf-preview .vf-index__link:focus-visible {
+    color: var(--vf-accent);
+    background: var(--vf-paper);
+  }
+
+  .semantic-form .vf-preview .vf-index__link .vf-count {
+    font-weight: 400;
+  }
+
+  .semantic-form .vf-preview .vf-index__box[open] > .vf-index__toggle {
+    margin-bottom: 6px;
+  }
+}
+
+/* Folded index or panel next to the fields: a vertical label on a strip. */
+@container veniss-form (min-width: 760px) {
+  .semantic-form .vf-preview :is(.vf-index__box, .vf-panel__box):not([open]) > summary {
+    flex-direction: row; /* inline axis is vertical here: marker above label */
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+  }
+}
+
+@container veniss-form (max-width: 1099px) {
+  .semantic-form .vf-preview .vf-index__box:not([open]) > summary {
+    flex-direction: row;
+    writing-mode: horizontal-tb;
+  }
+}
+
+/* Metadata tab is now open by default: its title cells carry an inline
+   200px width that pushes the table out of narrow forms. */
+.semantic-form .vf-preview .vf-tabs .metadata-table .table-title {
+  width: 40% !important;
+}
+
+.semantic-form .vf-preview .vf-tabs .metadata-table td {
+  overflow-wrap: anywhere;
+}

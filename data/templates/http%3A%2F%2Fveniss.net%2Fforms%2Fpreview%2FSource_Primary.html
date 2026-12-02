@@ -1,0 +1,433 @@
+<semantic-form
+               persistence='{"type": "sparql", "targetInsertGraphIri": "{{#if scheme}}{{scheme}}{{else}}http://www.researchspace.org/resource/g/data{{/if}}", "repository":"{{#if scheme}}authorities{{else}}default{{/if}}"}'
+               new-subject-template="https://veniss.net/resource/source/{{{{raw}}}}{{UUID}}{{{{/raw}}}}"
+               fields='[[ fieldDefinitions
+    type                                    = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+    has_type                                = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type" 
+    entity_image_main_representation        = "https://veniss.net/container/fieldDefinitionContainer/main_image"
+    entity_image                            = "http://www.researchspace.org/pattern/system/entity/images"
+    entity_formRecord                       = "http://www.researchspace.org/pattern/system/entity/formRecord"
+
+    entity_completed                        = "https://veniss.net/container/fieldDefinitionContainer/entity_is_complete"
+    entity_hide_image                       = "https://veniss.net/container/fieldDefinitionContainer/entity_hide_image"
+    entity_publication_notes                = "https://veniss.net/container/fieldDefinitionContainer/entity_publication_notes"  
+
+    entity_event                            = "https://veniss.net/container/fieldDefinitionContainer/entity_event"   
+    source_person                           = "https://veniss.net/container/fieldDefinitionContainer/source_person"
+    entity_published                        = "https://veniss.net/container/fieldDefinitionContainer/entity_published"
+    entity_publication_notes                = "https://veniss.net/container/fieldDefinitionContainer/entity_publication_notes"
+
+    source_island                           = "https://veniss.net/container/fieldDefinitionContainer/source_island"
+    source_representation                   = "https://veniss.net/container/fieldDefinitionContainer/source_representation"
+    source_representation_additional        = "https://veniss.net/container/fieldDefinitionContainer/source_representation_additional"
+    source_attributed_title                 = "https://veniss.net/container/fieldDefinitionContainer/source_attributed_title"
+    source_original_title                   = "https://veniss.net/container/fieldDefinitionContainer/source_original_title"
+    source_typology                         = "https://veniss.net/container/fieldDefinitionContainer/source_typology"
+    source_author                           = "https://veniss.net/container/fieldDefinitionContainer/source_author"
+    source_date                             = "https://veniss.net/container/fieldDefinitionContainer/source_date"
+    source_date_composite                   = "https://veniss.net/container/fieldDefinitionContainer/source_date_composite"
+
+    source_location_switch                  = "https://veniss.net/container/fieldDefinitionContainer/source_location_switch"
+
+    source_technique                        = "https://veniss.net/container/fieldDefinitionContainer/source_technique"
+    source_dimension                        = "https://veniss.net/container/fieldDefinitionContainer/source_dimension"
+    source_dimension_unit                   = "https://veniss.net/container/fieldDefinitionContainer/source_dimension_unit"
+    source_comment                          = "https://veniss.net/container/fieldDefinitionContainer/source_comment"
+    source_photo_credits                    = "https://veniss.net/container/fieldDefinitionContainer/source_photo_credits"
+
+    source_synopsis                         = "https://veniss.net/container/fieldDefinitionContainer/source_synopsis"
+    source_transcription                    = "https://veniss.net/container/fieldDefinitionContainer/source_transcription"
+    
+
+    source_forms_part_of_secondary_source   = "https://veniss.net/container/fieldDefinitionContainer/source_forms_part_of_secondary_source"
+    source_builtwork                        = "https://veniss.net/container/fieldDefinitionContainer/source_builtwork"   
+    source_historical_map                   = "https://veniss.net/container/fieldDefinitionContainer/source_historical_map"
+    source_historical_map_url               = "https://veniss.net/container/fieldDefinitionContainer/source_historical_map_url"
+    source_historical_map_level             = "https://veniss.net/container/fieldDefinitionContainer/source_historical_map_level"
+
+
+    entity_is_domain_of_relation_actor      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_actor"
+    entity_is_range_of_relation_actor       = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_actor"
+
+    entity_is_domain_of_relation_event       = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_event"
+    entity_is_range_of_relation_event      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_event"
+
+    entity_is_domain_of_relation_place      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_place"
+    entity_is_range_of_relation_place       = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_place"
+
+    entity_is_domain_of_relation_source     = "https://veniss.net/container/fieldDefinitionContainer/entity_is_domain_of_relation_source"
+    entity_is_range_of_relation_source      = "https://veniss.net/container/fieldDefinitionContainer/entity_is_range_of_relation_source"
+  ]]'
+               [[> rsp:FormDefaults]]>
+  <div class="form-scroll-area">
+    <div class="container-fluid">
+
+      <semantic-form-hidden-input for="type" default-values='["http://www.cidoc-crm.org/cidoc-crm/E22_Man-Made_Object","https://veniss.net/ontology#Source", "https://veniss.net/ontology#Source_Primary"]'></semantic-form-hidden-input>
+      <semantic-form-hidden-input for="has_type" default-value="http://www.researchspace.org/resource/system/vocab/resource_type/Source_Primary"></semantic-form-hidden-input>
+
+      <div class="vf-layout vf-preview">
+
+        <div class="vf-main">
+
+          <section class="vf-section" id="vf-title">
+            <h3 class="vf-section__title">Title, island, type and date</h3>
+            <div id="source_attributed_title">
+              <semantic-form-text-input placeholder="A short descriptive title" languages='["en", "it"]' label="Attributed title" for="source_attributed_title"></semantic-form-text-input>
+            </div>
+            <div id="source_island">
+              <semantic-form-select-input for='source_island' label="Island" placeholder="Select the island"></semantic-form-select-input>
+            </div>
+            <div id="source_original_title">
+              <semantic-form-text-input placeholder="As written on the document, if any" languages='["en", "it", "de-at", "fr", "la"]' label="Original title" for="source_original_title"></semantic-form-text-input>
+            </div>
+            <div class="vf-grid">
+              <div id="source_typology">
+                <semantic-form-tree-picker-input
+                                                 for='source_typology'
+                                                 label="Source typology"
+                                                 placeholder="Choose the type of source"
+                                                 scheme-page-button-config='{
+                      "iri": "http://www.researchspace.org/resource/ThinkingFrames",
+                      "view": "authority-list",
+                      "scheme": "https://veniss.net/resource/vocab/source_typologies",
+                      "tooltip": "Open list of terms"
+                    }'
+                                                 nested-form-template='{{{{raw}}}}{{> veniss_forms_vocab:Source_Typology nested=true editable=true mode="new" }}{{{{/raw}}}}'
+                                                 tree-patterns='{
+                      "relationPattern": "?item skos:broader ?parent", 
+                      "schemePattern": "?item crm:P71i_is_listed_in <https://veniss.net/resource/vocab/source_typologies>"
+                    }'>
+                </semantic-form-tree-picker-input>
+              </div>
+              <div id="source_author">
+                <semantic-form-autocomplete-input
+                                                  for='source_author'
+                                                  label="Author"
+                                                  placeholder="Start typing a name"
+                                                  nested-form-templates='[ 
+                      {
+                        "label": "New person",
+                        "nestedForm": "{{{{raw}}}}{{> \"http://veniss.net/forms/Person\" nested=true editable=true mode=\"new\"}}{{{{/raw}}}}"
+                      }
+                    ]'></semantic-form-autocomplete-input>
+              </div>
+            </div>
+            <div id="source_date_composite" class="vf-date">
+              <semantic-form-composite-input
+                                             label="Creation Date"
+                                             for='source_date_composite'
+                                             new-subject-template="/creation-date/"
+                                             fields='[[fieldDefinitions
+                    time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
+                    time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
+                    time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
+                  ]]'>
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
+              </semantic-form-composite-input>
+            </div>
+          </section>
+
+          <section class="vf-section" id="vf-location">
+            <h3 class="vf-section__title">Archive location</h3>
+            <p class="vf-hint">Where can the original be consulted?</p>
+              <semantic-form-switch render-header="false" label="Location" for="source_location_switch" switch-on-field="has_type">
+
+                <semantic-form-switch-case label="In an archive">
+                  <semantic-form-composite-input
+                                                 for="source_location_switch"
+                                                 new-subject-template='/location'
+                                                 fields='[[ fieldDefinitions 
+                        type                                    = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                        has_type                                = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type"
+
+                        source_location_archival                = "https://veniss.net/container/fieldDefinitionContainer/source_location_archival"
+                        source_location_carrier_name           = "https://veniss.net/container/fieldDefinitionContainer/source_location_carrier_name"
+                        source_location_carrier_type           = "https://veniss.net/container/fieldDefinitionContainer/source_location_carrier_type"
+                      ]]'>
+                    <semantic-form-hidden-input for="has_type" default-value='https://veniss.net/resource/type/archival_location'></semantic-form-hidden-input>
+                    <semantic-form-hidden-input for="type" default-value="http://www.cidoc-crm.org/cidoc-crm/E78_Collection"></semantic-form-hidden-input>
+
+                    <bs-row>
+                      <bs-col lg="12" sm="12">
+                        <div class="archival-unit" id="source_location_archival">
+                          <semantic-form-tree-picker-input
+                                                           open-dropdown-on-focus="false"
+                                                           label="Archival Location"
+                                                           for='source_location_archival'
+                                                           placeholder="Search the archive, fonds or series"
+                                                           close-dropdown-on-selection='true'
+                                                           scheme-page-button-config='{
+                                "iri": "http://www.researchspace.org/resource/ThinkingFrames",
+                                "view": "authority-list",
+                                "scheme": "http://www.researchspace.org/resource/vocab/archives",
+                                "tooltip": "Open list of terms"
+                              }'
+                                                           nested-form-template='{{{{raw}}}}{{> veniss_forms_vocab:Archival_unit nested=true editable=true mode="new" }}{{{{/raw}}}}'
+                                                           query-item-label='
+                                SELECT (REPLACE(CONCAT(
+                                  MAX(IF(?d=0,?lbl,"")), MAX(IF(?d=1,CONCAT(", ",?lbl),"")), MAX(IF(?d=2,CONCAT(", ",?lbl),"")), MAX(IF(?d=3,CONCAT(", ",?lbl),"")),
+                                  MAX(IF(?d=4,CONCAT(", ",?lbl),"")), MAX(IF(?d=5,CONCAT(", ",?lbl),"")), MAX(IF(?d=6,CONCAT(", ",?lbl),"")), MAX(IF(?d=7,CONCAT(", ",?lbl),""))
+                                ), "^, ", "") AS ?label) WHERE {
+                                  { SELECT ?class (SAMPLE(?lbl0) AS ?lbl) (COUNT(DISTINCT ?anc) AS ?d) WHERE {
+                                      ?item crm:P46i_forms_part_of* ?class .
+                                      OPTIONAL { ?class crm:P46i_forms_part_of+ ?anc }
+                                      OPTIONAL { ?class rdfs:label ?it_l FILTER(LANG(?it_l) = "it") }
+                                      OPTIONAL { ?class rdfs:label ?any_l }
+                                      OPTIONAL { ?class <http://www.researchspace.org/ontology/displayLabel> ?dl }
+                                      OPTIONAL { ?class crm:P1_is_identified_by ?acronym . ?acronym a crm:E41_Appellation ; crm:P2_has_type <https://veniss.net/resource/type/acronym> ; rdfs:label ?acronym_lbl }
+                                      BIND(STR(COALESCE(?acronym_lbl, ?it_l, ?any_l, ?dl, "")) AS ?lbl0)
+                                      FILTER(?lbl0 != "")
+                                    } GROUP BY ?class }
+                                }'>
+                          </semantic-form-tree-picker-input>
+                        </div>
+                      </bs-col>
+                    </bs-row>
+                    <bs-row>
+                      <bs-col lg="8" md="12" sm="12">
+                        <div id="source_location_carrier_type">
+                          <semantic-form-select-input
+                                                      for='source_location_carrier_type'
+                                                      label="Describe the object where this source is stored"
+                                                      placeholder="Choose the kind of item">
+                          </semantic-form-select-input>
+                          <small class="text-muted">
+                            Type missing? <a href="/resource/https%3A%2F%2Fveniss.net%2Fresource%2Fvocab%2Farchival_unit_types%2F360fd62e-4cb5-11ee-9292-3a5becfe4abd" target="_blank">Open the list of item types</a> and add it under <strong>Archival item</strong>, with an Italian name.
+                          </small>
+                        </div>
+                      </bs-col>
+
+                      <bs-col lg="4" md="12" sm="12">
+                        <div id="source_location_carrier_name" class="padding-5">
+                          <semantic-form-text-input label="Information Carrier name" placeholder="e.g. busta 12, reg. 3" for='source_location_carrier_name'>
+                          </semantic-form-text-input>
+                        </div>
+                      </bs-col>
+
+                    </bs-row>
+
+                  </semantic-form-composite-input>
+                </semantic-form-switch-case>
+
+                <semantic-form-switch-case label="Somewhere else today">
+                  <semantic-form-composite-input
+                                                 for="source_location_switch"
+                                                 new-subject-template='/location'
+                                                 fields='[[ fieldDefinitions 
+                        type                                    = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                        has_type                                = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type"
+                        source_location_current                 = "https://veniss.net/container/fieldDefinitionContainer/source_location_current"
+                        source_location_carrier_name           = "https://veniss.net/container/fieldDefinitionContainer/source_location_carrier_name"
+                        source_location_carrier_type           = "https://veniss.net/container/fieldDefinitionContainer/source_location_carrier_type"
+                      ]]'>
+                    <semantic-form-hidden-input for="has_type" default-value='https://veniss.net/resource/type/current_location'></semantic-form-hidden-input>
+                    <semantic-form-hidden-input for="type" default-value="http://www.cidoc-crm.org/cidoc-crm/E78_Collection"></semantic-form-hidden-input>
+
+                    <bs-row>
+                      <bs-col lg="12" sm="12">
+                        <div id="source_location_current">
+                          <semantic-form-tree-picker-input
+                                                           open-dropdown-on-focus="false"
+                                                           label="Current Place"
+                                                           for='source_location_current'
+                                                           placeholder="Search the place where the source is kept today"
+                                                           close-dropdown-on-selection='true'
+                                                           scheme-page-button-config='{
+                                "iri": "http://www.researchspace.org/resource/ThinkingFrames",
+                                "view": "authority-list",
+                                "scheme": "http://www.researchspace.org/resource/vocab/archives",
+                                "tooltip": "Open list of terms"
+                              }'
+                                                           nested-form-template='{{{{raw}}}}{{> veniss_forms_vocab:Archival_unit nested=true editable=true mode="new" }}{{{{/raw}}}}'
+                                                           query-item-label='
+                                SELECT (REPLACE(CONCAT(
+                                  MAX(IF(?d=0,?lbl,"")), MAX(IF(?d=1,CONCAT(", ",?lbl),"")), MAX(IF(?d=2,CONCAT(", ",?lbl),"")), MAX(IF(?d=3,CONCAT(", ",?lbl),"")),
+                                  MAX(IF(?d=4,CONCAT(", ",?lbl),"")), MAX(IF(?d=5,CONCAT(", ",?lbl),"")), MAX(IF(?d=6,CONCAT(", ",?lbl),"")), MAX(IF(?d=7,CONCAT(", ",?lbl),""))
+                                ), "^, ", "") AS ?label) WHERE {
+                                  { SELECT ?class (SAMPLE(?lbl0) AS ?lbl) (COUNT(DISTINCT ?anc) AS ?d) WHERE {
+                                      ?item crm:P46i_forms_part_of* ?class .
+                                      OPTIONAL { ?class crm:P46i_forms_part_of+ ?anc }
+                                      OPTIONAL { ?class rdfs:label ?it_l FILTER(LANG(?it_l) = "it") }
+                                      OPTIONAL { ?class rdfs:label ?any_l }
+                                      OPTIONAL { ?class <http://www.researchspace.org/ontology/displayLabel> ?dl }
+                                      OPTIONAL { ?class crm:P1_is_identified_by ?acronym . ?acronym a crm:E41_Appellation ; crm:P2_has_type <https://veniss.net/resource/type/acronym> ; rdfs:label ?acronym_lbl }
+                                      BIND(STR(COALESCE(?acronym_lbl, ?it_l, ?any_l, ?dl, "")) AS ?lbl0)
+                                      FILTER(?lbl0 != "")
+                                    } GROUP BY ?class }
+                                }'>
+                          </semantic-form-tree-picker-input>
+                        </div>
+                      </bs-col>
+                    </bs-row>
+
+                    <bs-row>
+                      <bs-col lg="8" md="12" sm="12">
+                        <div id="source_location_carrier_type">
+                          <semantic-form-select-input
+                                                      for='source_location_carrier_type'
+                                                      label="Describe the object where this source is stored"
+                                                      placeholder="Choose the kind of item">
+                          </semantic-form-select-input>
+                          <small class="text-muted">
+                            Type missing? <a href="/resource/https%3A%2F%2Fveniss.net%2Fresource%2Fvocab%2Farchival_unit_types%2F360fd62e-4cb5-11ee-9292-3a5becfe4abd" target="_blank">Open the list of item types</a> and add it under <strong>Archival item</strong>, with an Italian name.
+                          </small>
+                        </div>
+                      </bs-col>
+
+                      <bs-col lg="4" md="12" sm="12">
+                        <div id="source_location_carrier_name" class="padding-5">
+                          <semantic-form-text-input label="Information Carrier name" placeholder="e.g. busta 12, reg. 3" for='source_location_carrier_name'>
+                          </semantic-form-text-input>
+                        </div>
+                      </bs-col>
+                    </bs-row>
+
+                  </semantic-form-composite-input>
+                </semantic-form-switch-case>
+
+                <semantic-form-switch-case label="Inside a publication">
+                  <semantic-form-composite-input
+                                                 for="source_location_switch"
+                                                 new-subject-template='/location'
+                                                 fields='[[ fieldDefinitions 
+                        type                                    = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                        has_type                                = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type"
+                        source_forms_part_of_secondary_source   = "https://veniss.net/container/fieldDefinitionContainer/source_forms_part_of_secondary_source"
+                      ]]'>
+                    <semantic-form-hidden-input for="has_type" default-value='https://veniss.net/resource/type/secondary_source'></semantic-form-hidden-input>
+                    <semantic-form-hidden-input for="type" default-value="http://www.cidoc-crm.org/cidoc-crm/E78_Collection"></semantic-form-hidden-input>
+
+                    <bs-row>
+                      <bs-col lg="12">
+                        <semantic-form-autocomplete-input
+                                                          label="Secondary Source"
+                                                          placeholder="Start typing the title of the book or article"
+                                                          for='source_forms_part_of_secondary_source'>
+                        </semantic-form-autocomplete-input>
+                      </bs-col>
+                    </bs-row>
+
+                  </semantic-form-composite-input>
+                </semantic-form-switch-case>
+
+              </semantic-form-switch>
+          </section>
+
+          <section class="vf-section" id="vf-content">
+            <h3 class="vf-section__title">Summary and transcription</h3>
+            <div id="source_synopsis">
+              <semantic-form-text-input placeholder="What the document is about, in a few sentences" languages='["en", "it"]' multiline="true" label="Synopsis" rows="6" for='source_synopsis'>
+              </semantic-form-text-input>
+            </div>
+            <div id="source_transcription">
+              <semantic-form-text-input placeholder="Transcribe the text as written" languages='["en", "it", "de-at", "fr", "la"]' multiline="true" label="Transcription" rows="8" for='source_transcription'>
+              </semantic-form-text-input>
+            </div>
+          </section>
+
+          <section class="vf-section" id="vf-materials">
+            <h3 class="vf-section__title">Materials and size</h3>
+            <div id="source_technique">
+                <semantic-form-tree-picker-input
+                                                 label="Source Materials"
+                                                 placeholder="Choose the materials"
+                                                 for='source_technique'
+                                                 scheme-page-button-config='{
+                      "iri": "http://www.researchspace.org/resource/ThinkingFrames",
+                      "view": "authority-list",
+                      "scheme": "https://veniss.net/resource/vocab/source_materials",
+                      "tooltip": "Open list of terms"
+                    }'
+                                                 nested-form-template='{{{{raw}}}}{{> veniss_forms_vocab:Source_Material nested=true editable=true mode="new" }}{{{{/raw}}}}'
+                                                 tree-patterns='{
+                        "relationPattern": "?item skos:broader ?parent", 
+                        "schemePattern": "?item crm:P71i_is_listed_in <https://veniss.net/resource/vocab/source_materials>"
+                      }'>
+                </semantic-form-tree-picker-input>
+            </div>
+            <div class="vf-grid">
+              <div id="source_dimension">
+                <semantic-form-text-input label="Source Dimension" placeholder="Height x Base, or Ø diameter" for="source_dimension">
+                </semantic-form-text-input>
+              </div>
+              <div id="source_dimension_unit">
+                <semantic-form-select-input label="Dimension unit" placeholder="cm, mm…" for="source_dimension_unit">
+                </semantic-form-select-input>
+              </div>
+            </div>
+          </section>
+
+          <section class="vf-section" id="vf-mentions">
+            <h3 class="vf-section__title">Mentions</h3>
+            {{#unless node}}<p class="vf-hint">Save the source first to link people, events, places and other sources.</p>{{/unless}}
+            {{#if node}}[[> "http://veniss.net/forms/preview/Relation" ]]{{/if}}
+            <bs-tabs class="vf-tabs" id="vf-mentions-tabs">
+              [[> rsp:FormMetadataTab]]
+            </bs-tabs>
+          </section>
+        </div>
+
+        <nav class="vf-index" aria-label="Form sections">
+          <details class="vf-index__box" open>
+            <summary class="vf-index__toggle" title="Show or hide the list of sections">Sections</summary>
+            <a class="vf-index__link" href="#vf-title"><span class="vf-index__text">Title, island, type and date</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-location"><span class="vf-index__text">Archive location</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-content"><span class="vf-index__text">Summary and transcription</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-materials"><span class="vf-index__text">Materials and size</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-mentions"><span class="vf-index__text">Mentions</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link vf-index__link--panel" href="#vf-panel"><span class="vf-index__text">Images and publishing</span></a>
+          </details>
+        </nav>
+
+        <aside class="vf-panel" id="vf-panel" aria-label="Images and publishing">
+          <details class="vf-panel__box" open>
+            <summary class="vf-panel__toggle" title="Show or hide this panel">Images and publishing</summary>
+            <details class="vf-box vf-visual" open>
+              <summary class="vf-box__title">Images</summary>
+              <div class="vf-visual__body">
+                [[> rsp:FormAssetSidebar imagesOnly=true]]
+                <label class="vf-more"><input type="checkbox" class="vf-more__input"><span class="vf-more__text">More images</span></label>
+              </div>
+            </details>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Image rights</h3>
+              <div id="source_photo_credits">
+                <semantic-form-text-input placeholder="e.g. © Archivio di Stato di Venezia, photo by ..." label="Photo credits / Copyright" for="source_photo_credits"></semantic-form-text-input>
+              </div>
+              <div id="entity_hide_image">
+                <semantic-form-checkbox-input label="Is the image to be hidden?" for='entity_hide_image'></semantic-form-checkbox-input>
+              </div>
+              <div id="source_historical_map">
+                <semantic-form-checkbox-input for='source_historical_map' label="Is this a historical map?"></semantic-form-checkbox-input>
+              </div>
+              {{#if node}}
+              <div id="source_historical_map_url">
+                <semantic-form-text-input label="Tile URL" placeholder="https://.../{z}/{x}/{y}.png" for="source_historical_map_url">
+                </semantic-form-text-input>
+              </div>
+              {{/if}}
+              <semantic-form-hidden-input for="source_historical_map_level" default-value="overlay"></semantic-form-hidden-input>
+            </div>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Publishing</h3>
+              <div id="entity_completed">
+                <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
+              </div>
+              <div id="entity_publication_notes">
+                <semantic-form-text-input placeholder="Anything other editors should know" label="Publication Notes" for="entity_publication_notes"></semantic-form-text-input>
+              </div>
+            </div>
+          </details>
+        </aside>
+      </div>
+
+      <semantic-form-errors></semantic-form-errors>
+
+      [[> rsp:FormDefaultActions formEntity='{{#if entityType}}{{entityType}}{{else}}Primary Source{{/if}}']]
+    </div>
+  </div>
+</semantic-form>

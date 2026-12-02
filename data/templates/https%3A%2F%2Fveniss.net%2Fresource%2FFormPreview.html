@@ -1,0 +1,157 @@
+<!-- Preview of the sectioned form layout (veniss_forms:preview/*), for editors to review before it
+     replaces the live forms. The resource configurations in Blazegraph still point at the live
+     veniss_forms:* templates, so nothing here changes the editor everyone uses.
+
+     ?form=<Name>             empty form (Source_Primary, Source_Secondary, Person, Group, Event,
+                              Builtwork_island, Builtwork_building)
+     ?form=<Name>&iri=<IRI>   that record in the new layout
+
+     To go live: copy each preview/<Name> over <Name> and point the embedded preview/Relation
+     partial back at veniss_forms:Relation. -->
+<div class="container-fluid" style="padding: 20px;">
+  <h2>New form layout: preview</h2>
+  <div class="alert alert-warning">
+    This is a preview of the new form layout. The saved data is real: <strong>Save</strong> here
+    changes the record exactly as the current form does. Send feedback to the VeNiss team.
+    <semantic-link iri="https://veniss.net/resource/FormPreview">All forms</semantic-link>
+  </div>
+
+  [[#if (urlParam "form")]]
+    [[!-- Same call the resource editor makes (rsp:SimpleCollectionBrowser): the form gets the record
+          as "node" through inline-template options, not as a partial argument. --]]
+    <div class="page__content-container resource-editView-form-container">
+      <inline-template template-iri='http://veniss.net/forms/preview/[[urlParam "form"]]'
+                       options='{
+                         [[#if (urlParam "iri")]]"node": "[[urlParam "iri"]]",[[/if]]
+                         "editable": true,
+                         "mode": "[[#if (urlParam "iri")]]edit[[else]]new[[/if]]",
+                         "viewId": "[[#if (urlParam "iri")]][[urlParam "iri"]][[else]]vf-preview[[/if]]",
+                         "dashboardId": "vf-preview"
+                       }'>
+      </inline-template>
+    </div>
+  [[else]]
+    <p>Pick a record to see it in the new layout, or open an empty form.</p>
+    <bs-tabs id="vf-preview-tabs" mount-on-enter="true">
+      <bs-tab event-key="Source_Primary" title="Primary sources">
+        <p style="margin-top: 12px;">
+          <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Source_Primary">Open an empty form</semantic-link>
+        </p>
+        <semantic-table
+          query='SELECT ?item (SAMPLE(?lb) AS ?label) WHERE {
+                   ?item a <https://veniss.net/ontology#Source_Primary> .
+                   OPTIONAL { ?item rdfs:label ?l }
+                   BIND(COALESCE(?l, STR(?item)) AS ?lb)
+                 } GROUP BY ?item ORDER BY LCASE(STR(?label))'
+          column-configuration='[{"variableName": "label", "displayName": "Record", "cellTemplate": "{{> record}}"}]'
+          options='{"showFilter": true, "filterPlaceholderText": "Filter by name", "resultsPerPage": 20}'>
+          <template id="record">
+            <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Source_Primary" urlqueryparam-iri="{{item.value}}">{{label.value}}</semantic-link>
+          </template>
+        </semantic-table>
+      </bs-tab>
+      <bs-tab event-key="Source_Secondary" title="Secondary sources">
+        <p style="margin-top: 12px;">
+          <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Source_Secondary">Open an empty form</semantic-link>
+        </p>
+        <semantic-table
+          query='SELECT ?item (SAMPLE(?lb) AS ?label) WHERE {
+                   ?item a <https://veniss.net/ontology#Source_Secondary> .
+                   OPTIONAL { ?item rdfs:label ?l }
+                   BIND(COALESCE(?l, STR(?item)) AS ?lb)
+                 } GROUP BY ?item ORDER BY LCASE(STR(?label))'
+          column-configuration='[{"variableName": "label", "displayName": "Record", "cellTemplate": "{{> record}}"}]'
+          options='{"showFilter": true, "filterPlaceholderText": "Filter by name", "resultsPerPage": 20}'>
+          <template id="record">
+            <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Source_Secondary" urlqueryparam-iri="{{item.value}}">{{label.value}}</semantic-link>
+          </template>
+        </semantic-table>
+      </bs-tab>
+      <bs-tab event-key="Person" title="People">
+        <p style="margin-top: 12px;">
+          <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Person">Open an empty form</semantic-link>
+        </p>
+        <semantic-table
+          query='SELECT ?item (SAMPLE(?lb) AS ?label) WHERE {
+                   ?item a <https://veniss.net/ontology#Person> .
+                   OPTIONAL { ?item rdfs:label ?l }
+                   BIND(COALESCE(?l, STR(?item)) AS ?lb)
+                 } GROUP BY ?item ORDER BY LCASE(STR(?label))'
+          column-configuration='[{"variableName": "label", "displayName": "Record", "cellTemplate": "{{> record}}"}]'
+          options='{"showFilter": true, "filterPlaceholderText": "Filter by name", "resultsPerPage": 20}'>
+          <template id="record">
+            <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Person" urlqueryparam-iri="{{item.value}}">{{label.value}}</semantic-link>
+          </template>
+        </semantic-table>
+      </bs-tab>
+      <bs-tab event-key="Group" title="Groups">
+        <p style="margin-top: 12px;">
+          <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Group">Open an empty form</semantic-link>
+        </p>
+        <semantic-table
+          query='SELECT ?item (SAMPLE(?lb) AS ?label) WHERE {
+                   ?item a <https://veniss.net/ontology#Group> .
+                   OPTIONAL { ?item rdfs:label ?l }
+                   BIND(COALESCE(?l, STR(?item)) AS ?lb)
+                 } GROUP BY ?item ORDER BY LCASE(STR(?label))'
+          column-configuration='[{"variableName": "label", "displayName": "Record", "cellTemplate": "{{> record}}"}]'
+          options='{"showFilter": true, "filterPlaceholderText": "Filter by name", "resultsPerPage": 20}'>
+          <template id="record">
+            <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Group" urlqueryparam-iri="{{item.value}}">{{label.value}}</semantic-link>
+          </template>
+        </semantic-table>
+      </bs-tab>
+      <bs-tab event-key="Event" title="Events">
+        <p style="margin-top: 12px;">
+          <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Event">Open an empty form</semantic-link>
+        </p>
+        <semantic-table
+          query='SELECT ?item (SAMPLE(?lb) AS ?label) WHERE {
+                   ?item a <https://veniss.net/ontology#Event> .
+                   OPTIONAL { ?item rdfs:label ?l }
+                   BIND(COALESCE(?l, STR(?item)) AS ?lb)
+                 } GROUP BY ?item ORDER BY LCASE(STR(?label))'
+          column-configuration='[{"variableName": "label", "displayName": "Record", "cellTemplate": "{{> record}}"}]'
+          options='{"showFilter": true, "filterPlaceholderText": "Filter by name", "resultsPerPage": 20}'>
+          <template id="record">
+            <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Event" urlqueryparam-iri="{{item.value}}">{{label.value}}</semantic-link>
+          </template>
+        </semantic-table>
+      </bs-tab>
+      <bs-tab event-key="Builtwork_island" title="Islands">
+        <p style="margin-top: 12px;">
+          <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Builtwork_island">Open an empty form</semantic-link>
+        </p>
+        <semantic-table
+          query='SELECT ?item (SAMPLE(?lb) AS ?label) WHERE {
+                   ?item a <https://veniss.net/ontology#Island> .
+                   OPTIONAL { ?item rdfs:label ?l }
+                   BIND(COALESCE(?l, STR(?item)) AS ?lb)
+                 } GROUP BY ?item ORDER BY LCASE(STR(?label))'
+          column-configuration='[{"variableName": "label", "displayName": "Record", "cellTemplate": "{{> record}}"}]'
+          options='{"showFilter": true, "filterPlaceholderText": "Filter by name", "resultsPerPage": 20}'>
+          <template id="record">
+            <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Builtwork_island" urlqueryparam-iri="{{item.value}}">{{label.value}}</semantic-link>
+          </template>
+        </semantic-table>
+      </bs-tab>
+      <bs-tab event-key="Builtwork_building" title="Buildings">
+        <p style="margin-top: 12px;">
+          <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Builtwork_building">Open an empty form</semantic-link>
+        </p>
+        <semantic-table
+          query='SELECT ?item (SAMPLE(?lb) AS ?label) WHERE {
+                   ?item a <https://veniss.net/ontology#Building> .
+                   OPTIONAL { ?item rdfs:label ?l }
+                   BIND(COALESCE(?l, STR(?item)) AS ?lb)
+                 } GROUP BY ?item ORDER BY LCASE(STR(?label))'
+          column-configuration='[{"variableName": "label", "displayName": "Record", "cellTemplate": "{{> record}}"}]'
+          options='{"showFilter": true, "filterPlaceholderText": "Filter by name", "resultsPerPage": 20}'>
+          <template id="record">
+            <semantic-link iri="https://veniss.net/resource/FormPreview" urlqueryparam-form="Builtwork_building" urlqueryparam-iri="{{item.value}}">{{label.value}}</semantic-link>
+          </template>
+        </semantic-table>
+      </bs-tab>
+    </bs-tabs>
+  [[/if]]
+</div>

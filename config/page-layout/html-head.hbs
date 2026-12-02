@@ -2,6 +2,8 @@
 <link rel="stylesheet" href="../../assets/css/veniss.css">
 <link rel="stylesheet" href="../../assets/css/archipelago-main.css">
 <link rel="stylesheet" href="../../assets/css/veniss-forms.css">
+<!-- Sectioned form layout preview; every rule is scoped to .vf-preview. -->
+<link rel="stylesheet" href="../../assets/css/veniss-forms-preview.css">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400&display=swap" rel="stylesheet">
 <script>
@@ -50,4 +52,17 @@
     start();
   }
 })();
+
+/* Form section index (.vf-index__link, href="#id"): with the page's <base>
+   tag "#id" resolves to the homepage, and the form scrolls inside
+   .form-scroll-area, not the window. Cancel the navigation and scroll the
+   section into view in whatever container holds it. */
+document.addEventListener('click', function (e) {
+  var link = e.target.closest && e.target.closest('a.vf-index__link');
+  if (!link) return;
+  e.preventDefault();
+  e.stopPropagation();
+  var target = document.getElementById(link.getAttribute('href').slice(1));
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}, true);
 </script>

@@ -269,6 +269,9 @@ LIMIT 1000
                                       physical_change_has_time-span = 'https://veniss.net/container/fieldDefinitionContainer/physical_change_has_time-span'
                                       physical_change_2d_representation = 'https://veniss.net/container/fieldDefinitionContainer/physical_change_2d_representation'
                                       physical_change_3d_representation = 'https://veniss.net/container/fieldDefinitionContainer/physical_change_3d_representation'
+                                      physical_change_uncertainty_plan = 'https://veniss.net/container/fieldDefinitionContainer/physical_change_uncertainty_plan'
+                                      physical_change_uncertainty_elevation = 'https://veniss.net/container/fieldDefinitionContainer/physical_change_uncertainty_elevation'
+                                      physical_change_uncertainty_details = 'https://veniss.net/container/fieldDefinitionContainer/physical_change_uncertainty_details'
                                     ]]"
                                     >     
                                     <div class="inline-inputs-3">
@@ -287,6 +290,56 @@ LIMIT 1000
                                         <semantic-form-autocomplete-input for="physical_change_2d_representation" label="2D Representation"></semantic-form-autocomplete-input>
                                       </semantic-context>
                                       <semantic-form-text-input for="physical_change_3d_representation" label="3D Representation"></semantic-form-text-input> 
+                                    </div>
+                                    <!-- Uncertainty of the phase's 3D model, one optional assessment per aspect (E13: method, sources,
+                                         description). The map's "Colour by uncertainty" scores it in researchspace Tileset3dUncertainty.ts. -->
+                                    <h5>Uncertainty</h5>
+                                    <div class="inline-inputs-3">
+                                      <semantic-form-composite-input for="physical_change_uncertainty_plan" label="Plan"
+                                        new-subject-template="/uncertainty_plan"
+                                        fields='[[ fieldDefinitions
+                                          type="http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                                          uncertainty_assessment_aspect="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_aspect"
+                                          uncertainty_assessment_method="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_method"
+                                          uncertainty_assessment_sources="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_sources"
+                                          uncertainty_assessment_description="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_description"
+                                        ]]'>
+                                        <semantic-form-hidden-input for="type" default-value='http://www.cidoc-crm.org/cidoc-crm/E13_Attribute_Assignment'></semantic-form-hidden-input>
+                                        <semantic-form-hidden-input for="uncertainty_assessment_aspect" default-value='https://veniss.net/resource/vocab/uncertainty_aspects/plan'></semantic-form-hidden-input>
+                                        <semantic-form-select-input for="uncertainty_assessment_method" label="Method"></semantic-form-select-input>
+                                        <semantic-form-autocomplete-input for="uncertainty_assessment_sources" label="Sources" placeholder="Search sources ..."></semantic-form-autocomplete-input>
+                                        <semantic-form-text-input for="uncertainty_assessment_description" label="Technical description" multiline="true" placeholder="Steps followed, optional ..."></semantic-form-text-input>
+                                      </semantic-form-composite-input>
+                                      <semantic-form-composite-input for="physical_change_uncertainty_elevation" label="Elevation"
+                                        new-subject-template="/uncertainty_elevation"
+                                        fields='[[ fieldDefinitions
+                                          type="http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                                          uncertainty_assessment_aspect="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_aspect"
+                                          uncertainty_assessment_method="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_method"
+                                          uncertainty_assessment_sources="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_sources"
+                                          uncertainty_assessment_description="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_description"
+                                        ]]'>
+                                        <semantic-form-hidden-input for="type" default-value='http://www.cidoc-crm.org/cidoc-crm/E13_Attribute_Assignment'></semantic-form-hidden-input>
+                                        <semantic-form-hidden-input for="uncertainty_assessment_aspect" default-value='https://veniss.net/resource/vocab/uncertainty_aspects/elevation'></semantic-form-hidden-input>
+                                        <semantic-form-select-input for="uncertainty_assessment_method" label="Method"></semantic-form-select-input>
+                                        <semantic-form-autocomplete-input for="uncertainty_assessment_sources" label="Sources" placeholder="Search sources ..."></semantic-form-autocomplete-input>
+                                        <semantic-form-text-input for="uncertainty_assessment_description" label="Technical description" multiline="true" placeholder="Steps followed, optional ..."></semantic-form-text-input>
+                                      </semantic-form-composite-input>
+                                      <semantic-form-composite-input for="physical_change_uncertainty_details" label="Openings/details"
+                                        new-subject-template="/uncertainty_details"
+                                        fields='[[ fieldDefinitions
+                                          type="http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                                          uncertainty_assessment_aspect="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_aspect"
+                                          uncertainty_assessment_method="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_method"
+                                          uncertainty_assessment_sources="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_sources"
+                                          uncertainty_assessment_description="https://veniss.net/container/fieldDefinitionContainer/uncertainty_assessment_description"
+                                        ]]'>
+                                        <semantic-form-hidden-input for="type" default-value='http://www.cidoc-crm.org/cidoc-crm/E13_Attribute_Assignment'></semantic-form-hidden-input>
+                                        <semantic-form-hidden-input for="uncertainty_assessment_aspect" default-value='https://veniss.net/resource/vocab/uncertainty_aspects/details'></semantic-form-hidden-input>
+                                        <semantic-form-select-input for="uncertainty_assessment_method" label="Method"></semantic-form-select-input>
+                                        <semantic-form-autocomplete-input for="uncertainty_assessment_sources" label="Sources" placeholder="Search sources ..."></semantic-form-autocomplete-input>
+                                        <semantic-form-text-input for="uncertainty_assessment_description" label="Technical description" multiline="true" placeholder="Steps followed, optional ..."></semantic-form-text-input>
+                                      </semantic-form-composite-input>
                                     </div>
                                   </semantic-form-composite-input>
                                     </semantic-form-composite-input>                           

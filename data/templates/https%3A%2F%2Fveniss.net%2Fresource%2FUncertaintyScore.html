@@ -1,0 +1,37 @@
+                        # VeNiss 3D model uncertainty (VeNiss wiki: Building-uncertainty), included as the partial
+                        # veniss:UncertaintyScore inside a query that binds ?phase. Binds, per aspect,
+                        # the method (?u_plan_m ...), its English name (?u_plan_method ...) and its value 1-100 (?u_plan ...),
+                        # then ?u_score, ?u_level and ?u_color. Single quotes only: it sits inside attributes.
+                        OPTIONAL {
+                            ?phase <http://www.cidoc-crm.org/cidoc-crm/P140i_was_attributed_by> ?u_plan_a .
+                            ?u_plan_a <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> <https://veniss.net/resource/vocab/uncertainty_aspects/plan> ;
+                                <http://www.cidoc-crm.org/cidoc-crm/P32_used_general_technique> ?u_plan_m .
+                            ?u_plan_m <http://www.w3.org/2000/01/rdf-schema#label> ?u_plan_method .
+                            FILTER(LANG(?u_plan_method) = 'en')
+                            OPTIONAL { ?u_plan_m <https://veniss.net/ontology#has_uncertainty_value> ?u_plan }
+                        }
+                        OPTIONAL {
+                            ?phase <http://www.cidoc-crm.org/cidoc-crm/P140i_was_attributed_by> ?u_elevation_a .
+                            ?u_elevation_a <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> <https://veniss.net/resource/vocab/uncertainty_aspects/elevation> ;
+                                <http://www.cidoc-crm.org/cidoc-crm/P32_used_general_technique> ?u_elevation_m .
+                            ?u_elevation_m <http://www.w3.org/2000/01/rdf-schema#label> ?u_elevation_method .
+                            FILTER(LANG(?u_elevation_method) = 'en')
+                            OPTIONAL { ?u_elevation_m <https://veniss.net/ontology#has_uncertainty_value> ?u_elevation }
+                        }
+                        OPTIONAL {
+                            ?phase <http://www.cidoc-crm.org/cidoc-crm/P140i_was_attributed_by> ?u_details_a .
+                            ?u_details_a <http://www.cidoc-crm.org/cidoc-crm/P2_has_type> <https://veniss.net/resource/vocab/uncertainty_aspects/details> ;
+                                <http://www.cidoc-crm.org/cidoc-crm/P32_used_general_technique> ?u_details_m .
+                            ?u_details_m <http://www.w3.org/2000/01/rdf-schema#label> ?u_details_method .
+                            FILTER(LANG(?u_details_method) = 'en')
+                            OPTIONAL { ?u_details_m <https://veniss.net/ontology#has_uncertainty_value> ?u_details }
+                        }
+                        # The less certain of plan and elevation decides the volume; details weigh 0.2 (volume alone
+                        # without them). Without plan or elevation every BIND below stays unbound: not assessed.
+                        BIND(IF(?u_plan > ?u_elevation, ?u_plan, ?u_elevation) AS ?u_volume)
+                        BIND(<http://www.w3.org/2001/XMLSchema#integer>(ROUND(0.8 * ?u_volume + 0.2 * COALESCE(?u_details, ?u_volume))) AS ?u_score)
+                        # Classes: keep in step with color-by on <tileset-3d-source> in Map.html.
+                        BIND(IF(!BOUND(?u_score), 'Not assessed', IF(?u_score <= 20, 'Very low', IF(?u_score <= 40, 'Low',
+                             IF(?u_score <= 60, 'Medium', IF(?u_score <= 80, 'High', 'Very high'))))) AS ?u_level)
+                        BIND(IF(!BOUND(?u_score), '#6e6e6e', IF(?u_score <= 20, '#fee5d9', IF(?u_score <= 40, '#fcae91',
+                             IF(?u_score <= 60, '#fb6a4a', IF(?u_score <= 80, '#de2d26', '#a50f15'))))) AS ?u_color)

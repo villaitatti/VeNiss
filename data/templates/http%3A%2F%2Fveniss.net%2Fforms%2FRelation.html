@@ -1,20 +1,12 @@
+<p class="vf-hint">Link this record to people, events, places and sources. Links made from the other record appear under "Linked from other records".</p>
 
-
-  <strong>Outgoing relations</strong> are those that are directed away from the current entity.
-
-  <br>
-
-  <strong>Incoming relations</strong> are those that are directed towards the current entity.
-
-  <hr>
-
-<bs-tabs id="entity_relation_tabs" default-active-key="11">
+<bs-tabs id="entity_relation_tabs" class="vf-rel" default-active-key="11">
   
   <bs-tab event-key="11" title="Actors">
     <bs-row>
       <bs-col lg="6">
 
-        <strong>Outgoing relations</strong>
+        <h4 class="vf-rel__heading">Linked from this record</h4>
         <semantic-form-composite-input 
           label="Outgoing relation"
           render-header="false"
@@ -50,7 +42,7 @@
 
         <bs-row>
           <bs-col lg="12" md="12">
-            <semantic-form-text-input label="Notes" for="label"></semantic-form-text-input>
+            <semantic-form-text-input label="Notes" placeholder="e.g. Author, owner, witness" for="label"></semantic-form-text-input>
           </bs-col>
         </bs-row>
 
@@ -61,7 +53,7 @@
 
       <bs-col lg="6" class="incoming_relation">
 
-        <strong>Incoming relations</strong>
+        <h4 class="vf-rel__heading">Linked from other records</h4>
         <semantic-form-composite-input 
           for="entity_is_range_of_relation_actor" 
           enabled="false"
@@ -98,7 +90,7 @@
 
         <bs-row>
           <bs-col lg="12" md="12">
-            <semantic-form-text-input label="Notes" for="label"></semantic-form-text-input>
+            <semantic-form-text-input label="Notes" placeholder="e.g. Author, owner, witness" for="label"></semantic-form-text-input>
           </bs-col>
         </bs-row>
 
@@ -112,7 +104,7 @@
     <bs-row>
       <bs-col lg="6">
 
-        <strong>Outgoing relations</strong>
+        <h4 class="vf-rel__heading">Linked from this record</h4>
         <semantic-form-composite-input 
           label="Outgoing relation"
           render-header="false"
@@ -147,7 +139,7 @@
 
         <bs-row>
           <bs-col lg="12" md="12">
-            <semantic-form-text-input label="Notes" for="label"></semantic-form-text-input>
+            <semantic-form-text-input label="Notes" placeholder="e.g. Author, owner, witness" for="label"></semantic-form-text-input>
           </bs-col>
         </bs-row>
 
@@ -158,7 +150,7 @@
 
       <bs-col lg="6" class="incoming_relation">
 
-        <strong>Incoming relations</strong>
+        <h4 class="vf-rel__heading">Linked from other records</h4>
         <semantic-form-composite-input 
           for="entity_is_range_of_relation_event" 
           label="Incoming relation"
@@ -193,7 +185,7 @@
 
         <bs-row>
           <bs-col lg="12" md="12">
-            <semantic-form-text-input label="Notes" for="label"></semantic-form-text-input>
+            <semantic-form-text-input label="Notes" placeholder="e.g. Author, owner, witness" for="label"></semantic-form-text-input>
           </bs-col>
         </bs-row>
 
@@ -208,7 +200,7 @@
     <bs-row>
       <bs-col lg="6">
 
-        <strong>Outgoing relations</strong>
+        <h4 class="vf-rel__heading">Linked from this record</h4>
         <semantic-form-composite-input 
           label="Outgoing relation"
           render-header="false"
@@ -243,7 +235,7 @@
 
         <bs-row>
           <bs-col lg="12" md="12">
-            <semantic-form-text-input label="Notes" for="label"></semantic-form-text-input>
+            <semantic-form-text-input label="Notes" placeholder="e.g. Author, owner, witness" for="label"></semantic-form-text-input>
           </bs-col>
         </bs-row>
 
@@ -254,7 +246,7 @@
 
       <bs-col lg="6" class="incoming_relation">
 
-        <strong>Incoming relations</strong>
+        <h4 class="vf-rel__heading">Linked from other records</h4>
         <semantic-form-composite-input 
           for="entity_is_range_of_relation_place" 
           label="Incoming relation"
@@ -289,7 +281,7 @@
 
         <bs-row>
           <bs-col lg="12" md="12">
-            <semantic-form-text-input label="Notes" for="label"></semantic-form-text-input>
+            <semantic-form-text-input label="Notes" placeholder="e.g. Author, owner, witness" for="label"></semantic-form-text-input>
           </bs-col>
         </bs-row>
 
@@ -305,7 +297,7 @@
 
       <bs-col lg="6">
 
-        <strong>Outgoing relations</strong>
+        <h4 class="vf-rel__heading">Linked from this record</h4>
         <semantic-form-composite-input 
           for="entity_is_domain_of_relation_source"
           label="Outgoing relation"
@@ -340,7 +332,7 @@
 
         <bs-row>
           <bs-col lg="12" md="12">
-            <semantic-form-text-input label="Notes" for="label"></semantic-form-text-input>
+            <semantic-form-text-input label="Notes" placeholder="e.g. Author, owner, witness" for="label"></semantic-form-text-input>
           </bs-col>
         </bs-row>
 
@@ -351,7 +343,7 @@
 
       <bs-col lg="6" class="incoming_relation">
 
-        <strong>Incoming relations</strong>
+        <h4 class="vf-rel__heading">Linked from other records</h4>
         <semantic-form-composite-input
           label="Incoming relation"
           render-header="false"
@@ -379,14 +371,14 @@
                   <div>Drag and Drop an actor from another frame or</div>
                   <div><span class='text-link'>click to create a new Person.</span></div>
                 </div>"
-              nested-form-template='{{{{raw}}}}{{> veniss_forms:Source_Primar nested=true editable=true mode="new" }}{{{{/raw}}}}'>
+              nested-form-template='{{{{raw}}}}{{> veniss_forms:Source_Primary nested=true editable=true mode="new" }}{{{{/raw}}}}'>
             </semantic-form-drag-and-drop-input> 
           </bs-col>
           </bs-row>
 
         <bs-row>
           <bs-col lg="12" md="12">
-            <semantic-form-text-input label="Notes" for="label"></semantic-form-text-input>
+            <semantic-form-text-input label="Notes" placeholder="e.g. Author, owner, witness" for="label"></semantic-form-text-input>
           </bs-col>
         </bs-row>
 

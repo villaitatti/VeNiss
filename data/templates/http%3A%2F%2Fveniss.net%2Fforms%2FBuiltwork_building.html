@@ -35,220 +35,152 @@
     [[> rsp:FormDefaults]]
     >
           <bs-panel>
+    <div class="container-fluid">
+      [[> rsp:FormDefaultActions]]
 
-          <div class="row">
-            <div class="col-md-6 col-sm-12">
-              <div id="entity_publication_notes">
-                <semantic-form-text-input placeholder="Enter Notes, if any ..." label="Notes" for="entity_publication_notes"></semantic-form-text-input>
-              </div>
+      <div class="vf-layout vf-layout--no-panel vf-preview">
+
+        <div class="vf-main">
+
+          <semantic-form-recover-notification></semantic-form-recover-notification>
+          <semantic-form-errors></semantic-form-errors>
+          <semantic-form-hidden-input for="type"
+              default-values='["https://veniss.net/ontology#Building"]'>
+          </semantic-form-hidden-input>
+
+          <section class="vf-section" id="vf-building-name">
+            <h3 class="vf-section__title">Name and island</h3>
+            <div class="vf-grid">
+              [[!-- update-targets: sends the island to every phase's map picker (vf-phase-picker). --]]
+              <semantic-form-select-input for='building_island' label="Island" placeholder="Choose the island" readonly-resource="true" update-targets='["vf-phase-picker"]'>
+              </semantic-form-select-input>
+              <semantic-form-text-input for="label" label="Name" placeholder="e.g. Chiesa di San Secondo"></semantic-form-text-input>
             </div>
-            <div class="col-md-6 col-sm-12">
+            [[!-- Identifier hidden for now (to be set from the 2D representation picker). Still rendered,
+                  so a stored value is kept on save. --]]
+            <div hidden>
+              <semantic-form-text-input for="builtwork_identifier"></semantic-form-text-input>
+            </div>
+            [[!-- Publishing: no title of its own, it reads as part of the record's basics. --]]
+            <div class="vf-grid vf-publishing">
               <div id="entity_completed">
                 <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
               </div>
+              <div id="entity_publication_notes">
+                <semantic-form-text-input placeholder="Anything other editors should know" label="Notes" for="entity_publication_notes"></semantic-form-text-input>
+              </div>
             </div>
-          </div>
+            {{#if node}}<p class="vf-record-uri">Record URI: {{node}}</p>{{/if}}
+          </section>
 
-              <div class="row">
-                  <div class="col-md-12">
-                                  <h3>Builtwork Data</h3>
-                                  <label style="color: lightsteelblue;">Entity URI: </label>
-                                  <p style="color: lightsteelblue;">{{node}}</p>
-                                  <!-- Form notifications  -->
-                                  <semantic-form-recover-notification></semantic-form-recover-notification>
-                                  <semantic-form-errors></semantic-form-errors>
-                                  <!-- End form notifications -->
-          
-                                  <semantic-form-hidden-input for="type"
-                                      default-values='["https://veniss.net/ontology#Building"]'>
-                                  </semantic-form-hidden-input>
+          <section class="vf-section" id="vf-building-timeline">
+            <h3 class="vf-section__title">Timeline</h3>
+            {{#if node}}
+            <p class="vf-hint">Shaded bands are the physical phases. Rows 2D and 3D show each phase's footprint and model; each phase below shows them in its own viewer.</p>
+            [[!-- One timeline for phases and uses. Phases: a background band across all rows, plus one item
+                  per representation in the 2D or 3D row (a phase without a model has no 3D item).
+                  Uses: a row per use branch (same three roots as the fields under Uses over time).
+                  Clicking a 2D/3D item sends SemanticMapControls.SendYear, which the panel map listens to. --]]
+            <semantic-timeline
+              class-name="vf-history"
+              query='PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+                PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+                PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+                PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+                SELECT DISTINCT ?group ?type ?label ?start ?end ?open ?year WHERE {
+                  { {
+                    <{{node}}> crm:P16i_was_used_for ?f .
+                    ?f crm:P4_has_time-span ?ts ; crm:P2_has_type ?t .
+                    VALUES (?root ?group) {
+                      (<https://veniss.net/resource/vocab/builtwork_types/bb8226a4-4e40-11ee-ae1e-3a5becfe4abc> "type")
+                      (<https://veniss.net/resource/vocab/builtwork_types/bb812510-4e40-11ee-ae1e-3a5becfe4abc> "use")
+                      (<https://veniss.net/resource/vocab/builtwork_types/bb85831c-4e40-11ee-ae1e-3a5becfe4abc> "function") }
+                    ?t skos:broader* ?root ; rdfs:label ?label .
+                    FILTER(LANG(?label) = "en" || LANG(?label) = "")
+                    BIND("range" AS ?type)
+                  } UNION {
+                    <{{node}}> crm:P196i_is_defined_by/crm:P166i_had_presence ?p .
+                    ?p crm:P4_has_time-span ?ts .
+                    OPTIONAL { ?p crm:P138i_has_representation ?r0 . ?r0 crm:P2_has_type <https://veniss.net/ontology#2d_representation> ; rdfs:label ?code0 }
+                    BIND(STR(COALESCE(?code0, "Phase")) AS ?label)
+                    BIND("background" AS ?type)
+                  }
+                  ?ts crm:P82a_begin_of_the_begin ?start .
+                  OPTIONAL { ?ts crm:P82b_end_of_the_end ?end0 }
+                  BIND(COALESCE(?end0, xsd:date(SUBSTR(STR(NOW()), 1, 10))) AS ?end)
+                  BIND(IF(BOUND(?end0), "", "true") AS ?open)
+                  BIND(SUBSTR(STR(?start), 1, 4) AS ?year)
+                  } UNION {
+                    # 2D/3D bars: consecutive phases with the same id make one bar. ?run is the start of
+                    # the earliest phase with that id that no phase without it (other id or none) separates.
+                    SELECT ?group ?type ?label (MIN(?s) AS ?start) (MAX(?e) AS ?end) (MAX(?o) AS ?open) (SUBSTR(STR(MIN(?s)), 1, 4) AS ?year) WHERE {
+                      {
+                        SELECT ?p ?group ?code ?s ?e ?o (MIN(?qs) AS ?run) WHERE {
+                          VALUES (?rt ?group) {
+                            (<https://veniss.net/ontology#2d_representation> "2d")
+                            (<https://veniss.net/ontology#3d_representation> "3d") }
+                          <{{node}}> crm:P196i_is_defined_by/crm:P166i_had_presence ?p .
+                          ?p crm:P4_has_time-span ?ts ; crm:P138i_has_representation ?r .
+                          ?r crm:P2_has_type ?rt ; rdfs:label ?code .
+                          ?ts crm:P82a_begin_of_the_begin ?s .
+                          OPTIONAL { ?ts crm:P82b_end_of_the_end ?end0 }
+                          BIND(COALESCE(?end0, xsd:date(SUBSTR(STR(NOW()), 1, 10))) AS ?e)
+                          BIND(IF(BOUND(?end0), "", "true") AS ?o)
+                          <{{node}}> crm:P196i_is_defined_by/crm:P166i_had_presence ?q .
+                          ?q crm:P4_has_time-span/crm:P82a_begin_of_the_begin ?qs ; crm:P138i_has_representation ?rq .
+                          ?rq crm:P2_has_type ?rt ; rdfs:label ?code .
+                          FILTER(?qs <= ?s)
+                          FILTER NOT EXISTS {
+                            <{{node}}> crm:P196i_is_defined_by/crm:P166i_had_presence ?x .
+                            ?x crm:P4_has_time-span/crm:P82a_begin_of_the_begin ?xs .
+                            FILTER(?xs > ?qs && ?xs < ?s)
+                            FILTER NOT EXISTS { ?x crm:P138i_has_representation ?rx . ?rx crm:P2_has_type ?rt ; rdfs:label ?code }
+                          }
+                        } GROUP BY ?p ?group ?code ?s ?e ?o
+                      }
+                      BIND(STR(?code) AS ?label)
+                      BIND("range" AS ?type)
+                    } GROUP BY ?group ?type ?label ?run
+                  }
+                }
+                ORDER BY ?start'
+              groups='[
+                {"id": "2d", "content": "2D footprint", "className": "vf-history__row vf-history__row--2d", "order": 1},
+                {"id": "3d", "content": "3D model", "className": "vf-history__row vf-history__row--3d", "order": 2},
+                {"id": "type", "content": "Building type", "className": "vf-history__row vf-history__row--type", "order": 3},
+                {"id": "use", "content": "Use", "className": "vf-history__row vf-history__row--use", "order": 4},
+                {"id": "function", "content": "Function", "className": "vf-history__row vf-history__row--function", "order": 5}
+              ]'
+              options='{"stack": false, "groupOrder": "order", "orientation": "top", "showCurrentTime": false, "zoomable": true, "margin": {"item": {"horizontal": 0, "vertical": 6}}}'
+              lock-to-data="true"
+              tuple-template="{{> vfHistoryItem}}"
+              tuple-template-height="22"
+              no-result-template="<p class='vf-hint'>No uses or phases with dates yet.</p>">
+              <template id="vfHistoryItem">
+                [[!-- semantic-timeline turns ?type and ?group into plain strings: {{type}}, not {{type.value}}. --]]
+                {{#ifCond type "===" "background"}}{{else}}
+                {{#ifCond group "===" "2d"}}
+                <mp-event-trigger id="vf-history-2d-{{label.value}}-{{year.value}}" type="SemanticMapControls.SendYear" data="{{year.value}}">
+                  <span class="vf-history__phase" title="2D footprint {{label.value}}, {{year.value}}–{{#if open.value}}today{{else}}{{end.value}}{{/if}}"><b>{{label.value}}</b></span>
+                </mp-event-trigger>
+                {{else}}{{#ifCond group "===" "3d"}}
+                <mp-event-trigger id="vf-history-3d-{{label.value}}-{{year.value}}" type="SemanticMapControls.SendYear" data="{{year.value}}">
+                  <span class="vf-history__phase" title="3D model {{label.value}}, {{year.value}}–{{#if open.value}}today{{else}}{{end.value}}{{/if}}"><b>{{label.value}}</b></span>
+                </mp-event-trigger>
+                {{else}}
+                <span class="vf-history__use" title="{{label.value}}, {{year.value}}–{{#if open.value}}today{{else}}{{end.value}}{{/if}}">{{label.value}}{{#if open.value}} → today{{/if}}</span>
+                {{/ifCond}}{{/ifCond}}
+                {{/ifCond}}
+              </template>
+            </semantic-timeline>
+            {{else}}
+            <p class="vf-hint">The timeline of phases and uses appears once the building is saved.</p>
+            {{/if}}
+          </section>
 
-                                  <div class="row">
-                                      <div class="col-md-6">
-                                          <semantic-form-select-input for='building_island'>
-                                          </semantic-form-select-input>
-
-                                          <semantic-form-text-input for="label"></semantic-form-text-input>
-                                          <semantic-context repository="ephedra">
-                                            <semantic-form-autocomplete-input for="builtwork_identifier"></semantic-form-autocomplete-input>
-                                          </semantic-context>
-                                      </div>
-                                      <div class="col-md-6">
-                                          {{#if node}}
-                                          <!-- Map components only render when there's a builtwork identifier -->
-                                          <semantic-context repository="ephedra">
-                                            <semantic-query
-                                              query='PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT (MIN(xsd:integer(STRBEFORE(STR(?bob_date_final), "-"))) AS ?minYear) (MAX(xsd:integer(STRBEFORE(STR(?eoe_date_final), "-"))) AS ?maxYear) WHERE { VALUES ?building { <{{node}}> } { ?building crm:P196i_is_defined_by ?physical_change . ?physical_change crm:P166i_had_presence ?presence . ?presence crm:P4_has_time-span ?ts . } ?ts crm:P82a_begin_of_the_begin ?bob_date_raw . OPTIONAL { ?ts crm:P82b_end_of_the_end ?eoe_date_raw_optional . } BIND(?bob_date_raw AS ?bob_date_final) BIND(COALESCE(?eoe_date_raw_optional, STRDT(STR(NOW()), xsd:dateTime)) AS ?eoe_date_final) FILTER (STRSTARTS(STR(?bob_date_final), "http://") = false && STRSTARTS(STR(?eoe_date_final), "http://") = false) FILTER (xsd:dateTime(?bob_date_final) <= xsd:dateTime(?eoe_date_final)) }'
-                                              template='{{> minMaxTimelineWrapperTemplate}}'
-                                            >
-                                              <template id='minMaxTimelineWrapperTemplate'>
-                                                {{#each bindings}}
-                                                  <semantic-map-controls 
-                                                    id="builtwork-physical-phase-map-controls" 
-                                                    target-map-id="builtwork-physical-phase-map"
-                                                    timeline='{"mode": "normal", "min": {{#if minYear.value}}{{minYear.value}}{{else}}0{{/if}}, "max": {{#if maxYear.value}}{{maxYear.value}}{{else}}2026{{/if}}, "default": {{#if maxYear.value}}{{maxYear.value}}{{else}}2026{{/if}}, "locked": false}'
-                                                    features-options-enabled="true"
-                                                  ></semantic-map-controls>
-                                                {{/each}}
-                                              </template>
-                                            </semantic-query>
-                                            </semantic-context>
-                                            <div style="height: 500px;">
-                                            <semantic-context repository="ephedra">
-                                              <semantic-map-advanced
-                                                id="builtwork-physical-phase-map"
-                                                year-filtering="true"
-                                                target-controls='["builtwork-physical-phase-map-controls"]'
-                                                selected-feature-style='{
-                                                    "color": "rgba(0, 128, 255, 0.7)",
-                                                    "borderColor": "rgba(0, 128, 255, 1)",
-                                                    "borderWidth": 3
-                                                  }'
-                                                query='
-                                                PREFIX brando: <http://brando.com/>
-                                              PREFIX crm:        <http://www.cidoc-crm.org/cidoc-crm/>
-PREFIX rdfs:       <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX skos:       <http://www.w3.org/2004/02/skos/core#>
-PREFIX xsd:        <http://www.w3.org/2001/XMLSchema#>
-PREFIX veniss_sql: <http://www.researchspace.org/resource/system/service/veniss_sql#>
-PREFIX rs_sql_sail:<http://www.researchspace.org/resource/system/sql#>
-
-SELECT DISTINCT * WHERE {
-
-  SERVICE <http://www.researchspace.org/resource/system/repository/federation#geosql> {
-    ?root rs_sql_sail:hasQueryId "production_all" ;
-          veniss_sql:wkt  ?wkt ;
-          veniss_sql:bw_id ?bw_id ;
-          veniss_sql:t    ?t ;
-          veniss_sql:z    ?z .
-  }
-
-  VALUES ?original_subject { <{{node}}> }
-  
-  # Create a unique subject by combining original subject with bw_id
-  BIND(IRI(CONCAT(STR(?original_subject), "#", STR(?bw_id))) AS ?subject)
-
-  ?original_subject   crm:P196i_is_defined_by ?physical_changes .
-  ?physical_changes   crm:P166i_had_presence  ?phase .
-
-  ?phase              crm:P4_has_time-span        ?timespan ;
-                      crm:P138i_has_representation ?2drepresentation .
-
-  ?2drepresentation    rdfs:label ?bw_id .
-
-  OPTIONAL { ?timespan crm:P82a_begin_of_the_begin ?phase_bob_0 . }
-  OPTIONAL { ?timespan crm:P82b_end_of_the_end     ?phase_eoe_0 . }
-
-  BIND(COALESCE(?phase_bob_0, "0001-01-01"^^xsd:date) AS ?bob)
-  BIND(IF(BOUND(?phase_eoe_0), ?phase_eoe_0, STRDT(STR(NOW()), xsd:date)) AS ?eoe)
-
-  FILTER(?bob < ?eoe)
-
-  BIND(STRBEFORE(STR(?bob), "-") AS ?label_bob)
-  BIND(STRBEFORE(STR(?eoe), "-") AS ?label_eoe)
-  
-  # Format dates as DD-MM-YYYY for display
-  BIND(CONCAT(
-    SUBSTR(STR(?bob), 9, 2), "-",
-    SUBSTR(STR(?bob), 6, 2), "-",
-    SUBSTR(STR(?bob), 1, 4)
-  ) AS ?bob_formatted)
-  
-  BIND(CONCAT(
-    SUBSTR(STR(?eoe), 9, 2), "-",
-    SUBSTR(STR(?eoe), 6, 2), "-",
-    SUBSTR(STR(?eoe), 1, 4)
-  ) AS ?eoe_formatted)
-
-  ?original_subject rdfs:label ?name_full .
-  BIND(?name_full AS ?name)
-}
-ORDER BY DESC (?subject)
-LIMIT 1000
-                                              '
-                                              map-options='{"crs":"EPSG:3857", "extent": [1358358.959761288, 5681238.026850056, 1385414.0522355612, 5705635.9345880805]}'
-                                              fix-zoom-level="12"
-                                              fix-center="[1370000.000000000, 5692800.000000000]"
-                                              tuple-template="{{> physicalPhaseMapDetails }}">
-
-                                              <template id="physicalPhaseMapDetails">
-                                                  <h4>{{name.value}}</h4>
-                                                  <p>
-                                                      <strong>From:</strong> {{bob_formatted.value}}<br/>
-                                                      <strong>To:</strong> {{eoe_formatted.value}}
-                                                  </p>
-                                                  <p><strong>2D Representation ID:</strong> {{bw_id.value}}</p>
-                                                  <p>
-                                                      <semantic-link iri="{{phase.value}}">View Phase Details</semantic-link><br/>
-                                                      <semantic-link iri="{{2drepresentation.value}}">View Representation Details</semantic-link>
-                                                  </p>
-                                              </template>
-                                              <tiles-layer
-                                                  thumbnail='/assets/images/ghybrid.jpg'
-                                                  url='http://mt0.google.com/vt/lyrs=y&hl=en&x={x}&y={y}&z={z}'
-                                                  identifier='GHybrid'
-                                                  name='Google Hybrid'
-                                                  level='basemap'
-                                                  author="Google"
-                                                  location=""
-                                                  year="2023">
-                                              </tiles-layer>
-                                              <tiles-layer
-                                                  thumbnail='/assets/images/basemaps_thumbnails_light.jpg'
-                                                  url='/proxy/mapbox/styles/v1/mapbox/light-v10/tiles/256/{z}/{x}/{y}'
-                                                  identifier='light'
-                                                  name='Light'
-                                                  level='basemap'
-                                                  author=""
-                                                  location=""
-                                                  year="">
-                                              </tiles-layer>
-                                          </semantic-map-advanced>
-                                          </semantic-context>
-                                            </div>
-                                          {{else}}
-                                          <!-- Placeholder when no builtwork exists -->
-                                          <div style="height: 500px; display: flex; align-items: center; justify-content: center; background-color: #f5f5f5; border-radius: 4px;">
-                                            <div style="text-align: center; color: #666;">
-                                              <i class="fa fa-map-o" style="font-size: 48px; color: #ccc; margin-bottom: 15px; display: block;"></i>
-                                              <p style="margin: 0; font-size: 14px;">
-                                                The map will be displayed once the builtwork is saved<br/>
-                                                and physical phases are added.
-                                              </p>
-                                            </div>
-                                          </div>
-                                          {{/if}}
-                                      </div>
-                                  </div>
-                                <hr class="my-3"/>
-                                <bs-tabs class="source_tabs form-main-window" id="builtwork-tabs" default-active-key="functional_changes">
-                                                                    <bs-tab event-key="physical_forms" title="Physical Forms">
-                                    <h1>Physical Forms</h1>
-
-                                    {{#if node}}
-                                    <div style="margin-bottom: 16px;">
-                                      <!-- Warning if physical phases already exist.
-                                           The GIS-import section below the main form handles the
-                                           "no phases yet" case with its own preview + button. -->
-                                      <semantic-query
-                                        query='PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/> SELECT ?sv WHERE { <{{node}}> crm:P196i_is_defined_by ?sv . ?sv crm:P166i_had_presence ?p . ?p crm:P4_has_time-span ?ts . ?ts crm:P82a_begin_of_the_begin ?bob . } LIMIT 1'
-                                        template='{{> gisImportHasPhases}}'
-                                      >
-                                        <template id="gisImportHasPhases">
-                                          {{#each bindings}}
-                                          <div class="alert alert-info">
-                                            <strong>Fasi fisiche già presenti.</strong>
-                                            Per rigenerarle da GIS, eliminare prima quelle esistenti
-                                            (cancellando manualmente il valore di
-                                            <em>physical_changes_from_gis</em> oppure ogni singola
-                                            <em>Physical Form</em> qui sotto).
-                                          </div>
-                                          {{/each}}
-                                        </template>
-                                      </semantic-query>
-                                    </div>
-                                    <hr style="margin-bottom: 16px;"/>
-                                    {{/if}}
+          <section class="vf-section" id="vf-building-phases">
+            <h3 class="vf-section__title">Physical phases</h3>
+            <p class="vf-hint">Latest phase first. Drag a phase by its title bar to reorder (display only: the order is not saved).</p>
 
 
                                     <semantic-form-composite-input for='physical-changes'
@@ -271,40 +203,305 @@ LIMIT 1000
                                       physical_change_3d_representation = 'https://veniss.net/container/fieldDefinitionContainer/physical_change_3d_representation'
                                     ]]"
                                     >     
-                                    <div class="inline-inputs-3">
+                                    [[!-- .vf-phase is the scope of the map dialog below: the ids are the same in
+                                          every phase, and "scope" makes the event fill only the phase the dialog
+                                          was opened from (Form.UpdateInput, forms/inputs/ExternalInputUpdate.ts). --]]
+                                    <div class="vf-phase">
+                                      [[!-- "Phase 1 · 1818–1975", 2D/3D chips, Remove phase: filled by the page script (html-head.hbs, renderHead). --]]
+                                      <div class="vf-phase__head"></div>
+                                      <div class="vf-phase__dates">
                                       <semantic-form-composite-input for="physical_change_has_time-span"
-                                            new-subject-template="/time-span" render-header="false" fields='[[ fieldDefinitions    
+                                            new-subject-template="/time-span" render-header="false" fields='[[ fieldDefinitions
                                     bob="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_bob"
                                     eoe="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_eoe"
                                 ]]'>
-                                          <div class="inline-inputs-2">
-                                            <semantic-form-datetime-input for="bob" label="Begin"></semantic-form-datetime-input>
-                                            <semantic-form-datetime-input for="eoe" end="true" label="End"></semantic-form-datetime-input>
+                                          <div class="vf-phase__dates-grid">
+                                            <semantic-form-datetime-input id="vf-phase-bob" for="bob" placeholder="Year, e.g. 1633" label="Begin"></semantic-form-datetime-input>
+                                            <semantic-form-datetime-input id="vf-phase-eoe" for="eoe" end="true" placeholder="Year, e.g. 1867 (empty if ongoing)" label="End"></semantic-form-datetime-input>
                                           </div>
                                         </semantic-form-composite-input>
-                                      <semantic-form-hidden-input for="presence_type" default-value='http://www.cidoc-crm.org/cidoc-crm/E93_Presence'></semantic-form-hidden-input>
-                                      <semantic-context repository="ephedra">
-                                        <semantic-form-autocomplete-input for="physical_change_2d_representation" label="2D Representation"></semantic-form-autocomplete-input>
-                                      </semantic-context>
-                                      <semantic-form-text-input for="physical_change_3d_representation" label="3D Representation"></semantic-form-text-input> 
+                                      </div>
+                                      <div hidden>
+                                        <semantic-form-hidden-input for="presence_type" default-value='http://www.cidoc-crm.org/cidoc-crm/E93_Presence'></semantic-form-hidden-input>
+                                      </div>
+                                      <div class="vf-phase__2d">
+                                        <semantic-context repository="ephedra">
+                                          <semantic-form-autocomplete-input id="vf-phase-2d" for="physical_change_2d_representation" label="2D footprint" placeholder="Footprint id, or choose on map" readonly-resource="true"></semantic-form-autocomplete-input>
+                                        </semantic-context>
+                                      </div>
+                                      <div class="vf-phase__3d">
+                                        <semantic-form-text-input id="vf-phase-3d" for="physical_change_3d_representation" label="3D model" placeholder="Model id, e.g. LZV_BLDG_15"></semantic-form-text-input>
+                                        [[!-- "Use <2D id>" when 3D is empty, and the model's survey years from the island's 3D
+                                              manifest (html-head.hbs, renderSuggest). "Choose 3D on map" is in the pick cell below. --]]
+                                        <div class="vf-phase__suggest"></div>
+                                      </div>
+                                      <div class="vf-phase__pick-cell">
+                                      [[!-- Re-rendered with {value, label} of the island select (update-targets above):
+                                            the button only works once an island is chosen, and the map shows that island only. --]]
+                                      <mp-event-target-template-render id="vf-phase-picker" template='{{> vfPhasePicker}}'>
+                                      <template id="vfPhasePicker">
+                                      {{#if value}}
+                                      <mp-overlay-dialog id="vf-phase-pick" title="Choose the 2D footprint" type="modal" bs-size="lg">
+                                        <mp-overlay-dialog-trigger>
+                                          <button type="button" class="btn btn-default btn-sm vf-phase__pick">Choose on map</button>
+                                        </mp-overlay-dialog-trigger>
+                                        <mp-overlay-dialog-content>
+                                          [[!-- "Add this feature" (source vf-phase-add) also closes the dialog. --]]
+                                          <mp-event-proxy id="vf-phase-add-close" on-event-type="Form.UpdateInput" on-event-source="vf-phase-add"
+                                            proxy-event-type="OverlayDialog.Close" proxy-targets='["vf-phase-pick"]'></mp-event-proxy>
+                                          [[!-- Island code (LZV, PVG…) = prefix of the footprints of buildings already on this island. --]]
+                                          <semantic-query
+                                            query='PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+                                                   PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+                                                   SELECT DISTINCT ?code WHERE {
+                                                     ?b crm:P53_has_former_or_current_location <{{value}}> ;
+                                                        crm:P196i_is_defined_by/crm:P166i_had_presence/crm:P138i_has_representation ?r .
+                                                     ?r crm:P2_has_type <https://veniss.net/ontology#2d_representation> ; rdfs:label ?l .
+                                                     BIND(STRBEFORE(STR(?l), "_") AS ?code)
+                                                     FILTER(?code != "" && ?code != "BLDG")
+                                                   }'
+                                            template='{{> vfPhasePickerIntro}}'
+                                            no-result-template='{{> vfPhasePickerNoCode}}'>
+                                            <template id="vfPhasePickerIntro">
+                                              <p class="vf-hint">Footprints of {{#each bindings}}<b>{{code.value}}</b> {{/each}}by source. Use the source buttons to show or hide each source, click a feature, then "Add this feature": it fills the 2D footprint, Begin and End of this phase from the GIS database.</p>
+                                          [[!-- Source layers: buttons mirroring the RS legend (hidden by CSS), filled by the page
+                                                script (html-head.hbs, pick2dLayers); a button clicks its legend entry. --]]
+                                          <div class="vf-pick-layers vf-pick2d-layers"></div>
+                                          [[!-- The map is rendered inside this query's result, with the island codes as constants:
+                                                a sub-SELECT next to the geosql SERVICE breaks in the ephedra federation (bound join). --]]
+                                          <div class="vf-phase-map">
+                                            <semantic-context repository="ephedra">
+                                              <div class="vf-phase-map__inner">
+                                              <semantic-map-controls
+                                                id="vf-phase-pick-controls"
+                                                target-map-id="vf-phase-pick-map"
+                                                features-options-enabled="true"
+                                                styling-enabled="true"
+                                                features-taxonomies="layer"
+                                                features-color-taxonomies="layer"
+                                                features-taxonomies-labels='{"layer": "Layer"}'
+                                                default-color-taxonomy="layer">
+                                              </semantic-map-controls>
+                                              <semantic-map-advanced
+                                                id="vf-phase-pick-map"
+                                                target-controls='["vf-phase-pick-controls"]'
+                                                query='
+                                                  PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+                                                  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+                                                  PREFIX veniss_sql: <http://www.researchspace.org/resource/system/service/veniss_sql#>
+                                                  PREFIX rs_sql_sail: <http://www.researchspace.org/resource/system/sql#>
+                                                  SELECT ?subject ?wkt ?bw_id ?layer WHERE {
+                                                    # buildings_by_source (config/services/geosql.ttl): one row per footprint and per
+                                                    # source column of qgis_<island>_buildings where it is true; t = the source.
+                                                    SERVICE <http://www.researchspace.org/resource/system/repository/federation#geosql> {
+                                                      ?root rs_sql_sail:hasQueryId "buildings_by_source" ;
+                                                            veniss_sql:wkt ?wkt ;
+                                                            veniss_sql:bw_id ?bw_id ;
+                                                            veniss_sql:t ?t .
+                                                    }
+                                                    BIND(STRBEFORE(STR(?bw_id), "_") AS ?code)
+                                                    FILTER(?code IN ({{#each bindings}}"{{code.value}}"{{#unless @last}}, {{/unless}}{{/each}}))
+                                                    BIND(STR(?t) AS ?layer)
+                                                    # one map feature per footprint and source, so each source can be shown or hidden
+                                                    BIND(IRI(CONCAT("https://veniss.net/resource/geometry/", ENCODE_FOR_URI(STR(?bw_id)), "/", ENCODE_FOR_URI(?layer))) AS ?subject)
+                                                  }'
+                                                map-options='{"crs":"EPSG:3857", "extent": [1358358.959761288, 5681238.026850056, 1385414.0522355612, 5705635.9345880805]}'
+                                                selected-feature-style='{"color": "rgba(0, 128, 255, 0.7)", "borderColor": "rgba(0, 128, 255, 1)", "borderWidth": 3}'
+                                                tuple-template="{{> vfPhaseFootprint}}">
+                                                <template id="vfPhaseFootprint">
+                                                  <div class="vf-pick" style="display: flex; flex-direction: column; gap: 6px; min-width: 190px; padding: 4px 2px; font-size: 13px; line-height: 1.35;">
+                                                    <b class="vf-pick__id" style="font-size: 14px;">{{bw_id.value}}</b>
+                                                    <span class="vf-pick__taken" style="color: #6b7280;">Source: {{layer.value}}</span>
+                                                    [[!-- Sets the footprint only; Begin and End follow from it (html-head.hbs, phaseDates). --]]
+                                                    <mp-event-trigger id="vf-phase-add" type="Form.UpdateInput" targets='["vf-phase-2d"]'
+                                                      data='{"type": "update", "scope": ".vf-phase", "values": {"vf-phase-2d": "{{bw_id.value}}"}}'>
+                                                      <button type="button" class="btn btn-primary btn-sm" style="width: 100%; margin-top: 2px;">Add this feature</button>
+                                                    </mp-event-trigger>
+                                                  </div>
+                                                </template>
+                                                <tiles-layer
+                                                  thumbnail='/assets/images/basemaps_thumbnails_light.jpg'
+                                                  url='/proxy/mapbox/styles/v1/mapbox/light-v10/tiles/256/{z}/{x}/{y}'
+                                                  identifier='light'
+                                                  name='Light'
+                                                  level='basemap'
+                                                  author=""
+                                                  location=""
+                                                  year="">
+                                                </tiles-layer>
+                                              </semantic-map-advanced>
+                                              </div>
+                                            </semantic-context>
+                                          </div>
+                                            </template>
+                                            <template id="vfPhasePickerNoCode">
+                                              <p class="vf-hint">No footprints are known for this island yet: the map finds an island's footprints through the buildings already linked to it.</p>
+                                            </template>
+                                          </semantic-query>
+                                        </mp-overlay-dialog-content>
+                                      </mp-overlay-dialog>
+                                      [[!-- 3D model picker: same map as above, one feature per footprint. 3D model ids are the
+                                            footprint ids, so a click picks the model; the page script (html-head.hbs, pick3dPopups)
+                                            writes the survey years from the island's 3D manifest into the popup, or disables
+                                            "Use as 3D model" when the footprint has no model. --]]
+                                      <mp-overlay-dialog id="vf-phase-pick3d" title="Choose the 3D model" type="modal" bs-size="lg">
+                                        <mp-overlay-dialog-trigger>
+                                          <button type="button" class="btn btn-default btn-sm vf-phase__pick">Choose 3D on map</button>
+                                        </mp-overlay-dialog-trigger>
+                                        <mp-overlay-dialog-content>
+                                          <mp-event-proxy id="vf-phase-add3d-close" on-event-type="Form.UpdateInput" on-event-source="vf-phase-add3d"
+                                            proxy-event-type="OverlayDialog.Close" proxy-targets='["vf-phase-pick3d"]'></mp-event-proxy>
+                                          <semantic-query
+                                            query='PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+                                                   PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+                                                   SELECT DISTINCT ?code WHERE {
+                                                     ?b crm:P53_has_former_or_current_location <{{value}}> ;
+                                                        crm:P196i_is_defined_by/crm:P166i_had_presence/crm:P138i_has_representation ?r .
+                                                     ?r crm:P2_has_type <https://veniss.net/ontology#2d_representation> ; rdfs:label ?l .
+                                                     BIND(STRBEFORE(STR(?l), "_") AS ?code)
+                                                     FILTER(?code != "" && ?code != "BLDG")
+                                                   }'
+                                            template='{{> vfPhasePicker3d}}'
+                                            no-result-template='{{> vfPhasePicker3dNoCode}}'>
+                                            <template id="vfPhasePicker3dNoCode">
+                                              <p class="vf-hint">No footprints are known for this island yet: the map finds an island's buildings through the ones already linked to it.</p>
+                                            </template>
+                                            <template id="vfPhasePicker3d">
+                                              <p class="vf-hint">3D buildings of {{#each bindings}}<b>{{code.value}}</b> {{/each}}(tick "2D extrusions", top right, to see the buildings with no 3D model as grey blocks). Click a building to see its 3D surveys, then "Use as 3D model": it fills the 3D model of this phase.</p>
+                                          [[!-- Opens in 3D, tilted (start-3d, initial-3d-tilt). Covered by "Loading 3D…" until the map
+                                                is in 3D (html-head.hbs, pick3dMaps; CSS .vf-phase-map--3d). --]]
+                                          [[!-- Survey-year layers: one button per year in the island's 3D manifest, filled by the
+                                                page script (html-head.hbs, pick3dYears); a button sets the year of the hidden
+                                                controls' timeline, which picks each building's model for that year. --]]
+                                          <div class="vf-pick-layers vf-pick3d-years" data-vf-code="{{#each bindings}}{{#if @first}}{{code.value}}{{/if}}{{/each}}"></div>
+                                          <div class="vf-phase-map vf-phase-map--3d">
+                                            <div class="vf-phase-map__cover">Loading 3D…</div>
+                                            <semantic-context repository="ephedra">
+                                              <div class="vf-phase-map__inner">
+                                              [[!-- Hidden (CSS): only its timeline is used, by the year buttons above. --]]
+                                              <semantic-map-controls
+                                                id="vf-phase-pick3d-controls"
+                                                target-map-id="vf-phase-pick3d-map"
+                                                timeline='{"mode": "normal", "min": 1800, "max": 2100, "default": 2100, "locked": false}'>
+                                              </semantic-map-controls>
+                                              <semantic-map-advanced
+                                                id="vf-phase-pick3d-map"
+                                                start-3d="true"
+                                                initial-3d-tilt="55"
+                                                year-filtering="true"
+                                                target-controls='["vf-phase-pick3d-controls"]'
+                                                query='
+                                                  PREFIX veniss_sql: <http://www.researchspace.org/resource/system/service/veniss_sql#>
+                                                  PREFIX rs_sql_sail: <http://www.researchspace.org/resource/system/sql#>
+                                                  SELECT DISTINCT ?subject ?wkt ?bw_id WHERE {
+                                                    SERVICE <http://www.researchspace.org/resource/system/repository/federation#geosql> {
+                                                      ?root rs_sql_sail:hasQueryId "buildings_by_source" ;
+                                                            veniss_sql:wkt ?wkt ;
+                                                            veniss_sql:bw_id ?bw_id .
+                                                    }
+                                                    BIND(STRBEFORE(STR(?bw_id), "_") AS ?code)
+                                                    FILTER(?code IN ({{#each bindings}}"{{code.value}}"{{#unless @last}}, {{/unless}}{{/each}}))
+                                                    BIND(IRI(CONCAT("https://veniss.net/resource/geometry/", ENCODE_FOR_URI(STR(?bw_id)))) AS ?subject)
+                                                  }'
+                                                map-options='{"crs":"EPSG:3857", "extent": [1358358.959761288, 5681238.026850056, 1385414.0522355612, 5705635.9345880805]}'
+                                                selected-feature-style='{"color": "rgba(0, 128, 255, 0.7)", "borderColor": "rgba(0, 128, 255, 1)", "borderWidth": 3}'
+                                                tuple-template="{{> vfPhaseModel}}">
+                                                <template id="vfPhaseModel">
+                                                  <div class="vf-pick vf-pick3d" data-vf-model="{{bw_id.value}}" style="display: flex; flex-direction: column; gap: 6px; min-width: 190px; padding: 4px 2px; font-size: 13px; line-height: 1.35;">
+                                                    <b class="vf-pick__id" style="font-size: 14px;">{{bw_id.value}}</b>
+                                                    <span class="vf-pick3d__info" style="color: #6b7280;">Checking 3D surveys…</span>
+                                                    [[!-- Same as "Add this feature": scope .vf-phase fills the phase the dialog was opened
+                                                          from. language "" stores a plain string (PlainTextInput defaults to "en"). --]]
+                                                    <mp-event-trigger id="vf-phase-add3d" type="Form.UpdateInput" targets='["vf-phase-3d"]'
+                                                      data='{"type": "update", "scope": ".vf-phase", "language": "", "values": {"vf-phase-3d": "{{bw_id.value}}"}}'>
+                                                      <button type="button" class="btn btn-primary btn-sm" style="width: 100%; margin-top: 2px;">Use as 3D model</button>
+                                                    </mp-event-trigger>
+                                                  </div>
+                                                </template>
+                                                <tiles-layer
+                                                  thumbnail='/assets/images/basemaps_thumbnails_light.jpg'
+                                                  url='/proxy/mapbox/styles/v1/mapbox/light-v10/tiles/256/{z}/{x}/{y}'
+                                                  identifier='light'
+                                                  name='Light'
+                                                  level='basemap'
+                                                  author=""
+                                                  location=""
+                                                  year="">
+                                                </tiles-layer>
+                                                [[!-- The island's 3D models (tiles server manifest); feature-field makes a click on a
+                                                      model open the popup of the footprint with the same bw_id. --]]
+                                                <tileset-3d-source
+                                                    manifest-url="/proxy/xdtiler3d/tiles/ifc/{{#each bindings}}{{#if @first}}{{code.value}}{{/if}}{{/each}}/manifest_compat.json"
+                                                    sections="buildings"
+                                                    id-field="code"
+                                                    group-field="root_id"
+                                                    year-field="phase_year"
+                                                    base-url="/proxy/xdtiler3d/tiles/"
+                                                    url-template="{base}{path}/tileset.json"
+                                                    identifier-separator="."
+                                                    unmatched-identifiers="placeholder"
+                                                    placeholders-visible="false"
+                                                    min-zoom="12"
+                                                    placeholder-height="8"
+                                                    placeholder-color="rgba(160, 160, 160, 0.6)"
+                                                    placeholder-top-opacity="0.15"
+                                                    model-color="#c8c8c8"
+                                                    feature-field="bw_id"
+                                                    footprint-crs="EPSG:3857"
+                                                    temporal-query="
+                                                        PREFIX veniss_sql: <http://www.researchspace.org/resource/system/service/veniss_sql#>
+                                                        PREFIX rs_sql_sail: <http://www.researchspace.org/resource/system/sql#>
+                                                        SELECT DISTINCT ?identifier ?footprint WHERE {
+                                                            SERVICE <http://www.researchspace.org/resource/system/repository/federation#geosql> {
+                                                                ?root rs_sql_sail:hasQueryId 'buildings_by_source' ;
+                                                                      veniss_sql:wkt ?wkt ;
+                                                                      veniss_sql:bw_id ?bw_id .
+                                                            }
+                                                            BIND(STRBEFORE(STR(?bw_id), '_') AS ?code)
+                                                            FILTER(?code IN ({{#each bindings}}'{{code.value}}'{{#unless @last}}, {{/unless}}{{/each}}))
+                                                            BIND(STR(?bw_id) AS ?identifier)
+                                                            BIND(?wkt AS ?footprint)
+                                                        }">
+                                                </tileset-3d-source>
+                                              </semantic-map-advanced>
+                                              </div>
+                                            </semantic-context>
+                                          </div>
+                                            </template>
+                                          </semantic-query>
+                                        </mp-overlay-dialog-content>
+                                      </mp-overlay-dialog>
+                                      {{else}}
+                                      <button type="button" class="btn btn-default btn-sm vf-phase__pick" disabled title="Choose the island first, under Name and island">Choose on map</button>
+                                      <button type="button" class="btn btn-default btn-sm vf-phase__pick" disabled title="Choose the island first, under Name and island">Choose 3D on map</button>
+                                      <small class="text-muted">Choose the island first.</small>
+                                      {{/if}}
+                                      </template>
+                                      </mp-event-target-template-render>
+                                      </div>
+                                      [[!-- This phase's 2D footprint / 3D model, filled by the page script
+                                            (config/page-layout/html-head.hbs, phaseViewers). --]]
+                                      <div class="vf-phase__viz"></div>
                                     </div>
                                   </semantic-form-composite-input>
                                     </semantic-form-composite-input>                           
                                   </semantic-form-composite-input>                            
-                                </bs-tab>
-                                  <bs-tab event-key="functional_changes" title="Functional Changes">
+          </section>
+
+          <section class="vf-section" id="vf-building-uses">
+            <h3 class="vf-section__title">Uses over time</h3>
                                     <!-- Functional Change Type: Typology -->
-                                    <div class="row">
-                                      <h2>Typology</h2>
-                                      <div class="col-md-6 inline-composite-2">
-                                        <semantic-form-composite-input for="functional-change-typology" render-header="false"
+                                    <h4 class="vf-subtitle">Building type</h4>
+<div class="vf-grid">
+                                      <div class="vf-use vf-use--type">
+                                        <semantic-form-composite-input for="functional-change-typology" label="Building type" render-header="false"
                                             new-subject-template='/functional_change/{{{{raw}}}}{{UUID}}{{{{/raw}}}}' 
                                             fields='[[fieldDefinitions
                                                 functional_change_has_time-span="https://veniss.net/container/fieldDefinitionContainer/functional_change_has_time-span"
                                                 functional_change_type_typology="http://localhost:10214/container/fieldDefinitionContainer/functional_change_type_typology"
                                             ]]'>
                                             <semantic-form-tree-picker-input for="functional_change_type_typology"
-                                                label="Functional Change Type: Typology">
+                                                label="Building type">
                                             </semantic-form-tree-picker-input>
                                             <semantic-form-composite-input for="functional_change_has_time-span"
                                                 new-subject-template="/time-span" render-header="false" 
@@ -312,49 +509,24 @@ LIMIT 1000
                                                     bob="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_bob"
                                                     eoe="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_eoe"
                                                 ]]'>
-                                                <semantic-form-datetime-input for="bob" visualization-mode="years" label="Begin"></semantic-form-datetime-input>
-                                                <semantic-form-datetime-input for="eoe" end="true" label="End"></semantic-form-datetime-input>
+                                                <semantic-form-datetime-input for="bob" placeholder="Year, e.g. 1633" label="Begin"></semantic-form-datetime-input>
+                                                <semantic-form-datetime-input for="eoe" end="true" placeholder="Year, e.g. 1867 (empty if ongoing)" label="End"></semantic-form-datetime-input>
                                             </semantic-form-composite-input>
                                         </semantic-form-composite-input>
                                     </div>                                  
-                                    <div class="col-md-6">
-                                        {{#if node}}
-                                        <semantic-timeline query='PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-                                            PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
-                                            SELECT ?label ?function ?start ?end ?functional_type WHERE {
-                                                <{{node}}> a <https://veniss.net/ontology#Building>.
-                                                <{{node}}> rdfs:label ?label.
-                                                <{{node}}> crm:P16i_was_used_for ?function.
-                                              ?function crm:P4_has_time-span ?timespan.
-                                              ?timespan crm:P82a_begin_of_the_begin ?start.
-                                              OPTIONAL { ?timespan crm:P82b_end_of_the_end ?end. }
-                                              BIND(COALESCE(?end, xsd:date(NOW())) AS ?end)
-                                              ?function crm:P2_has_type ?type_node.
-                                              ?type_node skos:broader* <https://veniss.net/resource/vocab/builtwork_types/bb8226a4-4e40-11ee-ae1e-3a5becfe4abc>.
-                                              ?type_node rdfs:label ?functional_type.
-                                              FILTER(lang(?functional_type) = "en" || lang(?functional_type) = "")
-                                            }
-                                          ' tuple-template="{{> template}}" tuple-template-height="42">
-                                                      <template id="template">
-                                                          <b>{{functional_type.value}}</b>
-                                                          <div>{{start.value}} - {{end.value}}</div>
-                                                      </template>
-                                                    </semantic-timeline>
-                                                    {{/if}}
-                                        </div>
                                 </div>
                                 <!-- Functional Change Type: Use -->
-                                <div class="row">
-                                  <h2>Use</h2>
-                                  <div class="col-md-6 inline-composite-2">
-                                    <semantic-form-composite-input for="functional-change-use" render-header="false"
+                                <h4 class="vf-subtitle">Use</h4>
+<div class="vf-grid">
+                                  <div class="vf-use vf-use--use">
+                                    <semantic-form-composite-input for="functional-change-use" label="Use" render-header="false"
                                         new-subject-template='/functional_change/{{{{raw}}}}{{UUID}}{{{{/raw}}}}' 
                                         fields='[[fieldDefinitions
                                             functional_change_has_time-span="https://veniss.net/container/fieldDefinitionContainer/functional_change_has_time-span"
                                             functional_change_type_use="http://localhost:10214/container/fieldDefinitionContainer/functional_change_type_use"
                                         ]]'>
                                         <semantic-form-tree-picker-input for="functional_change_type_use"
-                                            label="Functional Change Type: Use">
+                                            label="Use">
                                         </semantic-form-tree-picker-input>
                                         <semantic-form-composite-input for="functional_change_has_time-span"
                                             new-subject-template="/time-span" render-header="false" 
@@ -362,49 +534,24 @@ LIMIT 1000
                                                 bob="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_bob"
                                                 eoe="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_eoe"
                                             ]]'>
-                                            <semantic-form-datetime-input for="bob" visualization-mode="years" label="Begin"></semantic-form-datetime-input>
-                                            <semantic-form-datetime-input for="eoe" end="true" label="End"></semantic-form-datetime-input>
+                                            <semantic-form-datetime-input for="bob" placeholder="Year, e.g. 1633" label="Begin"></semantic-form-datetime-input>
+                                            <semantic-form-datetime-input for="eoe" end="true" placeholder="Year, e.g. 1867 (empty if ongoing)" label="End"></semantic-form-datetime-input>
                                         </semantic-form-composite-input>
                                     </semantic-form-composite-input>
                                 </div>                                  
-                                <div class="col-md-6">
-                                    {{#if node}}
-                                    <semantic-timeline query='PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-                                        PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
-                                        SELECT ?label ?function ?start ?end ?functional_type WHERE {
-                                            <{{node}}> a <https://veniss.net/ontology#Building>.
-                                            <{{node}}> rdfs:label ?label.
-                                            <{{node}}> crm:P16i_was_used_for ?function.
-                                          ?function crm:P4_has_time-span ?timespan.
-                                          ?timespan crm:P82a_begin_of_the_begin ?start.
-                                          OPTIONAL { ?timespan crm:P82b_end_of_the_end ?end. }
-                                          BIND(COALESCE(?end, xsd:date(NOW())) AS ?end)
-                                          ?function crm:P2_has_type ?type_node.
-                                          ?type_node skos:broader* <https://veniss.net/resource/vocab/builtwork_types/bb812510-4e40-11ee-ae1e-3a5becfe4abc>.
-                                          ?type_node rdfs:label ?functional_type.
-                                          FILTER(lang(?functional_type) = "en" || lang(?functional_type) = "")
-                                        }
-                                      ' tuple-template="{{> template}}" tuple-template-height="42">
-                                                  <template id="template">
-                                                      <b>{{functional_type.value}}</b>
-                                                      <div>{{start.value}} - {{end.value}}</div>
-                                                  </template>
-                                                </semantic-timeline>
-                                                {{/if}}
-                                    </div>
                             </div>
                                 <!-- Functional Change Type: Function -->
-                                <div class="row">
-                                  <h2>Function</h2>
-                                  <div class="col-md-6 inline-composite-2">
-                                    <semantic-form-composite-input for="functional-change-function" render-header="false"
+                                <h4 class="vf-subtitle">Function</h4>
+<div class="vf-grid">
+                                  <div class="vf-use vf-use--function">
+                                    <semantic-form-composite-input for="functional-change-function" label="Function" render-header="false"
                                         new-subject-template='/functional_change/{{{{raw}}}}{{UUID}}{{{{/raw}}}}' 
                                         fields='[[fieldDefinitions
                                             functional_change_has_time-span="https://veniss.net/container/fieldDefinitionContainer/functional_change_has_time-span"
                                             functional_change_type_function="http://localhost:10214/container/fieldDefinitionContainer/functional_change_type_function"
                                         ]]'>
                                         <semantic-form-tree-picker-input for="functional_change_type_function"
-                                            label="Functional Change Type: Function">
+                                            label="Function">
                                         </semantic-form-tree-picker-input>
                                         <semantic-form-composite-input for="functional_change_has_time-span"
                                             new-subject-template="/time-span" render-header="false" 
@@ -412,163 +559,41 @@ LIMIT 1000
                                                 bob="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_bob"
                                                 eoe="https://veniss.net/container/fieldDefinitionContainer/builtwork_date_eoe"
                                             ]]'>
-                                            <semantic-form-datetime-input for="bob" visualization-mode="years" label="Begin"></semantic-form-datetime-input>
-                                            <semantic-form-datetime-input for="eoe" end="true" label="End"></semantic-form-datetime-input>
+                                            <semantic-form-datetime-input for="bob" placeholder="Year, e.g. 1633" label="Begin"></semantic-form-datetime-input>
+                                            <semantic-form-datetime-input for="eoe" end="true" placeholder="Year, e.g. 1867 (empty if ongoing)" label="End"></semantic-form-datetime-input>
                                         </semantic-form-composite-input>
                                     </semantic-form-composite-input>
                                 </div>                                  
-                                <div class="col-md-6">
-                                    {{#if node}}
-                                    <semantic-timeline query='PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-                                      PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
-                                      SELECT ?label ?function ?start ?end ?functional_type WHERE {
-                                          <{{node}}> a <https://veniss.net/ontology#Building>.
-                                          <{{node}}> rdfs:label ?label.
-                                          <{{node}}> crm:P16i_was_used_for ?function.
-                                        ?function crm:P4_has_time-span ?timespan.
-                                        ?timespan crm:P82a_begin_of_the_begin ?start.
-                                        OPTIONAL { ?timespan crm:P82b_end_of_the_end ?end. }
-                                        BIND(COALESCE(?end, xsd:date(NOW())) AS ?end)
-                                        ?function crm:P2_has_type ?type_node.
-                                        ?type_node skos:broader* <https://veniss.net/resource/vocab/builtwork_types/bb85831c-4e40-11ee-ae1e-3a5becfe4abc>.
-                                        ?type_node rdfs:label ?functional_type.
-                                        FILTER(lang(?functional_type) = "en" || lang(?functional_type) = "")
-                                      }
-                                      ' tuple-template="{{> template}}" tuple-template-height="42">
-                                                  <template id="template">
-                                                      <b>{{functional_type.value}}</b>
-                                                      <div>{{start.value}} - {{end.value}}</div>
-                                                  </template>
-                                                </semantic-timeline>
-                                                {{/if}}
-                                    </div>
                             </div>
-                                  </bs-tab>
-                              </bs-tabs>
-                  </div>
-                  <div class="col-md-3">
+          </section>
 
-                  </div>
-                  <div class="col-md-9">
+        </div>
 
-                  </div>
+        <nav class="vf-index" aria-label="Form sections">
+          <details class="vf-index__box" open>
+            <summary class="vf-index__toggle" title="Show or hide the list of sections">Sections</summary>
+            <a class="vf-index__link" href="#vf-building-name"><span class="vf-index__text">Name and island</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-building-timeline"><span class="vf-index__text">Timeline</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-building-phases"><span class="vf-index__text">Physical phases</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-building-uses"><span class="vf-index__text">Uses over time</span><span class="vf-count" aria-hidden="true"></span></a>
+          </details>
+        </nav>
 
-              </div>
+        [[!-- The phase viewers' 3D view: one Cesium viewer with only the open phase's 3D model
+              (tileset-3d-viewer). Off-screen until the page script places it over that phase's
+              viewer and sends it the model's tileset (html-head.hbs, placeLive). It reads the
+              3D model box, so it also works before saving. --]]
+        <div class="vf-live3d" aria-hidden="true">
+          <tileset-3d-viewer model-color="#c8c8c8" tilt="55" auto-rotate="6"
+            imagery-url="/proxy/mapbox/styles/v1/mapbox/light-v10/tiles/256/{z}/{x}/{y}"></tileset-3d-viewer>
+        </div>
+      </div>
 
-              [[> rsp:FormDefaultActions]]
+    </div>
 
           </bs-panel>
       </semantic-form>
 
-
-      {{#if node}}
-      <!-- ============================================================ -->
-      <!-- GIS import: generate physical phases from PostgreSQL         -->
-      <!-- ============================================================ -->
-      <!-- v10: Reverse-lookup approach.                                -->
-      <!-- The INSERT pattern in the field definition resolves the      -->
-      <!-- building IRI from the identifier (4th field in value).       -->
-      <!-- The form subject doesn't matter — the INSERT ignores it     -->
-      <!-- and uses the building found via reverse lookup.              -->
-      <!-- ============================================================ -->
-      <div style="margin-top: 24px; padding: 16px; border: 1px solid #e0e0e0; border-radius: 4px; background-color: #fafafa;">
-        <h3 style="margin-top: 0;">Genera fasi fisiche da GIS</h3>
-
-        <semantic-query
-          query='PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
-                 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-                 SELECT ?identifier ?building WHERE {
-                   BIND(<{{node}}> AS ?building)
-                   ?building crm:P1_is_identified_by ?id .
-                   ?id rdfs:value ?identifier .
-                   FILTER NOT EXISTS {
-                     ?building crm:P196i_is_defined_by ?_sv .
-                     ?_sv crm:P166i_had_presence ?_pr .
-                     ?_pr crm:P4_has_time-span ?_ts .
-                     ?_ts crm:P82a_begin_of_the_begin ?_bob .
-                   }
-                 } LIMIT 1'
-          template='{{> gisOuterWrapper}}'>
-
-          <template id="gisOuterWrapper">
-            {{#if bindings.length}}
-              {{#each bindings}}
-                <semantic-context repository="ephedra">
-                  <semantic-query
-                    query='PREFIX veniss_sql: <http://www.researchspace.org/resource/system/service/veniss_sql#>
-                           PREFIX rs_sql_sail: <http://www.researchspace.org/resource/system/sql#>
-                           SELECT ?bw_id ?bob ?eoe
-                                  (CONCAT(STR(?bw_id), "|", STR(?bob), "|", STR(?eoe), "|", "{{identifier.value}}") AS ?value)
-                           WHERE {
-                             SERVICE <http://www.researchspace.org/resource/system/repository/federation#geosql> {
-                               ?r rs_sql_sail:hasQueryId "building_phases" ;
-                                  veniss_sql:bw_id_filter "{{identifier.value}}" ;
-                                  veniss_sql:bw_id ?bw_id ;
-                                  veniss_sql:bob ?bob ;
-                                  veniss_sql:eoe ?eoe .
-                             }
-                           }
-                           ORDER BY ?bob'
-                    template='{{> gisImportFormWithPreview}}'>
-
-                    <template id="gisImportFormWithPreview">
-                      {{#if bindings.length}}
-                        <p>
-                          Sono state rilevate <strong>{{bindings.length}}</strong> fase/fasi
-                          per il building <code>{{../identifier.value}}</code>:
-                        </p>
-                        <ul style="margin-bottom: 16px;">
-                          {{#each bindings}}
-                            <li>
-                              <code>{{bw_id.value}}</code>:
-                              {{bob.value}} &mdash;
-                              {{#if eoe.value}}{{eoe.value}}{{else}}<em>in corso</em>{{/if}}
-                            </li>
-                          {{/each}}
-                        </ul>
-
-                        <semantic-form
-                          post-action="reload"
-                          browser-persistence="false"
-                          persistence='{"type":"sparql","targetInsertGraphIri":"http://www.researchspace.org/resource/g/data","repository":"default"}'
-                          fields='[[fieldDefinitions
-                            gis_phases = "http://localhost:10214/container/fieldDefinitionContainer/building_import_gis_phases"
-                          ]]'>
-
-                          <semantic-form-hidden-input for="gis_phases"
-                            default-values='[{{#each bindings}}"{{value.value}}"{{#unless @last}},{{/unless}}{{/each}}]'>
-                          </semantic-form-hidden-input>
-
-                          <div style="display: flex; gap: 8px; margin-top: 8px;">
-                            <button name="submit" class="btn btn-primary">
-                              Genera fasi fisiche da GIS
-                            </button>
-                            <button name="reset" class="btn btn-default">Annulla</button>
-                          </div>
-                        </semantic-form>
-                      {{else}}
-                        <div class="alert alert-warning" style="margin-bottom: 0;">
-                          Nessuna fase rilevata da GIS per
-                          <code>{{../identifier.value}}</code>.
-                          Verifica che l'identifier del building corrisponda a un record
-                          presente in <code>production.get_building_phases(...)</code>.
-                        </div>
-                      {{/if}}
-                    </template>
-                  </semantic-query>
-                </semantic-context>
-              {{/each}}
-            {{else}}
-              <p style="margin-bottom: 0; color: #666;">
-                <em>Nessun import disponibile.</em>
-                Il building non ha un identifier oppure ha già delle fasi fisiche associate.
-                Per rigenerarle, eliminare prima quelle esistenti.
-              </p>
-            {{/if}}
-          </template>
-        </semantic-query>
-      </div>
-      {{/if}}
 
   </bs-col>
 </bs-row>

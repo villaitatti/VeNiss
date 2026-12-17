@@ -1074,173 +1074,254 @@
 
                 <mp-anonymous-hidden><hr></mp-anonymous-hidden>
          --]]       
-                <semantic-search-result> 
-                  <mp-sparql-download id='csv-result' 
-                                      query='SELECT ?resourceName ?resourceType ?resourceDescription WHERE { 
-                                              BIND("[[urlParam "resourcelabel" escape=false]]" as ?resourceType)
+                [[!-- Exports: the list's columns (resource config listView columns), then one column per
+                      knowledge pattern in the category export_<resource config name> (e.g. category/export_Source_Primary),
+                      ordered by the KP order. Tag KPs in the KP editor to add or remove columns. One row per field. --]]
+                <semantic-query query='SELECT ?var1 ?var2 ?var3 ?var4 ?pattern2 ?pattern3 ?pattern4 ?field ?fvar ?fpattern ?fIri WHERE {
+                                         BIND(<[[urlParam "resourceconfig" escape=false]]> AS ?resourceConfig)
+                                         BIND(IRI(CONCAT("http://www.researchspace.org/resource/system/category/export_", STRAFTER(STR(?resourceConfig), "/data/"))) AS ?exportCategory)
+                                         OPTIONAL {
+                                           ?resourceConfig <http://www.researchspace.org/pattern/system/resource_configuration/resource_search_listView_column> ?c1 .
+                                           ?c1 <http://www.researchspace.org/pattern/system/resource_search_listView_column/order> "1" ;
+                                               <http://www.researchspace.org/pattern/system/resource_search_listView_column/title> ?title1 .
+                                         }
+                                         OPTIONAL {
+                                           ?resourceConfig <http://www.researchspace.org/pattern/system/resource_configuration/resource_search_listView_column> ?c2 .
+                                           ?c2 <http://www.researchspace.org/pattern/system/resource_search_listView_column/order> "2" ;
+                                               <http://www.researchspace.org/pattern/system/resource_search_listView_column/title> ?title2 .
+                                           ?c2 <http://www.researchspace.org/pattern/system/resource_search_listView_column/content_sparql_pattern> ?pattern2 .
+                                         }
+                                         OPTIONAL {
+                                           ?resourceConfig <http://www.researchspace.org/pattern/system/resource_configuration/resource_search_listView_column> ?c3 .
+                                           ?c3 <http://www.researchspace.org/pattern/system/resource_search_listView_column/order> "3" ;
+                                               <http://www.researchspace.org/pattern/system/resource_search_listView_column/title> ?title3 .
+                                           ?c3 <http://www.researchspace.org/pattern/system/resource_search_listView_column/content_sparql_pattern> ?pattern3 .
+                                         }
+                                         OPTIONAL {
+                                           ?resourceConfig <http://www.researchspace.org/pattern/system/resource_configuration/resource_search_listView_column> ?c4 .
+                                           ?c4 <http://www.researchspace.org/pattern/system/resource_search_listView_column/order> "4" ;
+                                               <http://www.researchspace.org/pattern/system/resource_search_listView_column/title> ?title4 .
+                                           ?c4 <http://www.researchspace.org/pattern/system/resource_search_listView_column/content_sparql_pattern> ?pattern4 .
+                                         }
+                                         BIND(REPLACE(STR(COALESCE(?title1, "Name")), "[^A-Za-z0-9]+", "_") AS ?var1)
+                                         BIND(REPLACE(STR(COALESCE(?title2, "column2")), "[^A-Za-z0-9]+", "_") AS ?var2)
+                                         BIND(REPLACE(STR(COALESCE(?title3, "column3")), "[^A-Za-z0-9]+", "_") AS ?var3)
+                                         BIND(REPLACE(STR(COALESCE(?title4, "column4")), "[^A-Za-z0-9]+", "_") AS ?var4)
+                                         OPTIONAL {
+                                           ?field <http://www.researchspace.org/resource/system/fields/category> ?exportCategory ;
+                                                  <http://www.researchspace.org/resource/system/fields/selectPattern>/<http://spinrdf.org/sp#text> ?select .
+                                           OPTIONAL { ?field <http://www.researchspace.org/resource/system/fields/order> ?order }
+                                           OPTIONAL { ?field <http://www.researchspace.org/resource/system/fields/xsdDatatype> ?datatype }
+                                           # header = KP local name (unique); links (anyURI or no datatype) also get an _IRI column
+                                           BIND(REPLACE(REPLACE(STR(?field), "^.*[/#]", ""), "[^A-Za-z0-9]+", "_") AS ?fvar)
+                                           BIND(IF(!BOUND(?datatype) || ?datatype = <http://www.w3.org/2001/XMLSchema#anyURI>, "true", "") AS ?fIri)
+                                           # the KP select projects ?value [?label] of $subject: also project ?subject, and drop a LIMIT
+                                           BIND(REPLACE(REPLACE(?select, "^\\s*SELECT\\s+(DISTINCT\\s+)?", "SELECT DISTINCT ?subject ", "i"), "\\}\\s*LIMIT\\s+[0-9]+\\s*$", "}", "i") AS ?fpattern)
+                                         }
+                                         } ORDER BY xsd:integer(COALESCE(?order, "0")) ?fvar'
+                                template='{{> exports}}'>
+                  <template id='exports'>
+                    <semantic-search-result>
+                      <mp-sparql-download id='csv-result'
+                                          query='SELECT (?subject AS ?IRI) (STRAFTER(MIN(?nameKey), "|") AS ?{{bindings.0.var1.value}}) {{#if bindings.0.pattern2.value}}(SAMPLE(?c2) AS ?{{bindings.0.var2.value}}){{/if}} {{#if bindings.0.pattern3.value}}(SAMPLE(?c3) AS ?{{bindings.0.var3.value}}){{/if}} {{#if bindings.0.pattern4.value}}(SAMPLE(?c4) AS ?{{bindings.0.var4.value}}){{/if}} {{#each bindings}}{{#if field.value}} (SAMPLE(?f{{@index}}) AS ?{{fvar.value}}){{#if fIri.value}} (SAMPLE(?f{{@index}}i) AS ?{{fvar.value}}_IRI){{/if}}{{/if}}{{/each}} WHERE {
+                                        <http://www.bigdata.com/queryHints#Query> <http://www.bigdata.com/queryHints#chunkSize> "20000" .
+                                        BIND(?subject AS ?item)
+                                        # Name as the list shows it: the preferredLabels of config/ui.prop, first match wins
+                                        # (the digit in ?nameKey), English before untagged before other languages.
+                                        OPTIONAL {
+                                          {
+                                            ?subject a veniss_ontology:Person ; crm:P1_is_identified_by ?xGivenNode .
+                                            ?xGivenNode crm:P2_has_type veniss_types:given_name ; rdfs:label ?xGiven .
+                                            OPTIONAL { ?subject crm:P1_is_identified_by ?xFamilyNode . ?xFamilyNode crm:P2_has_type veniss_types:family_name ; rdfs:label ?xFamily . }
+                                            BIND(CONCAT(COALESCE(CONCAT(STR(?xFamily), ", "), ""), STR(?xGiven)) AS ?xName)
+                                            BIND("1" AS ?xRank)
+                                          } UNION {
+                                            ?subject a veniss_ontology:Group ; crm:P1_is_identified_by ?xApp .
+                                            ?xApp a crm:E41_Appellation ; crm:P2_has_type veniss_types:appellation ; rdfs:label ?xName .
+                                            BIND("2" AS ?xRank)
+                                          } UNION {
+                                            ?subject a veniss_ontology:Source_Primary ; crm:P1_is_identified_by ?xApp .
+                                            ?xApp a crm:E41_Appellation ; crm:P2_has_type veniss_types:attributed_title ; rdfs:label ?xName .
+                                            BIND("3" AS ?xRank)
+                                          } UNION {
+                                            ?subject a veniss_ontology:Source_Secondary ; crm:P1_is_identified_by ?xApp .
+                                            ?xApp a crm:E41_Appellation ; crm:P2_has_type veniss_types:title ; rdfs:label ?xName .
+                                            BIND("4" AS ?xRank)
+                                          } UNION {
+                                            ?subject a veniss_ontology:Island ; crm:P1_is_identified_by ?xApp .
+                                            ?xApp crm:P2_has_type veniss_types:appellation ; rdfs:label ?xName .
+                                            BIND("5" AS ?xRank)
+                                          } UNION {
+                                            ?subject <http://www.researchspace.org/ontology/displayLabel> ?xName . BIND("6" AS ?xRank)
+                                          } UNION {
+                                            ?subject rdfs:label ?xName . BIND("7" AS ?xRank)
+                                          } UNION {
+                                            ?subject skos:prefLabel ?xName . BIND("8" AS ?xRank)
+                                          }
+                                          BIND(CONCAT(?xRank, IF(LANG(?xName) = "en", "0", IF(LANG(?xName) = "", "1", "2")), "|", STR(?xName)) AS ?nameKey)
+                                        }
+                                        {{#if bindings.0.pattern2.value}}
+                                        OPTIONAL {
+                                          {
+                                            SELECT ?item (GROUP_CONCAT(DISTINCT STR(?label); separator=" | ") AS ?c2) WHERE {
+                                              {{bindings.0.pattern2.value}}
+                                            } GROUP BY ?item
+                                          }
+                                        }
+                                        {{/if}}
+                                        {{#if bindings.0.pattern3.value}}
+                                        OPTIONAL {
+                                          {
+                                            SELECT ?item (GROUP_CONCAT(DISTINCT STR(?label); separator=" | ") AS ?c3) WHERE {
+                                              {{bindings.0.pattern3.value}}
+                                            } GROUP BY ?item
+                                          }
+                                        }
+                                        {{/if}}
+                                        {{#if bindings.0.pattern4.value}}
+                                        OPTIONAL {
+                                          {
+                                            SELECT ?item (GROUP_CONCAT(DISTINCT STR(?label); separator=" | ") AS ?c4) WHERE {
+                                              {{bindings.0.pattern4.value}}
+                                            } GROUP BY ?item
+                                          }
+                                        }
+                                        {{/if}}
+                                        # One column per KP in the export category (name + _IRI for links), from the KP select pattern;
+                                        # several values joined with " | ", in the same order in both columns.
+                                        {{#each bindings}}{{#if field.value}}
+                                        OPTIONAL {
+                                          SELECT ?subject (GROUP_CONCAT(?xv; separator=" | ") AS ?f{{@index}}) (GROUP_CONCAT(?xi; separator=" | ") AS ?f{{@index}}i) WHERE {
+                                            { SELECT ?subject ?value
+                                                 (IF(isIRI(?value), COALESCE(STRAFTER(MIN(?k0), "|"), STR(?value)),
+                                                     COALESCE(STR(SAMPLE(?label)), IF(LANG(?value) = "", STR(?value), CONCAT("[", LANG(?value), "] ", STR(?value))))) AS ?xv)
+                                                 (IF(isIRI(?value), STR(?value), "") AS ?xi) WHERE {
+                                              { {{fpattern.value}} }
+                                            OPTIONAL {
+                                              { ?value crm:P1_is_identified_by ?ng . ?ng crm:P2_has_type veniss_types:given_name ; rdfs:label ?ngv .
+                                                OPTIONAL { ?value crm:P1_is_identified_by ?nf . ?nf crm:P2_has_type veniss_types:family_name ; rdfs:label ?nfv . }
+                                                BIND(CONCAT(COALESCE(CONCAT(STR(?nfv), ", "), ""), STR(?ngv)) AS ?n0) BIND("1" AS ?r0) }
+                                              UNION { ?value crm:P1_is_identified_by ?na . ?na crm:P2_has_type ?nat ; rdfs:label ?n0 .
+                                                FILTER(?nat IN (veniss_types:appellation, veniss_types:attributed_title, veniss_types:title)) BIND("2" AS ?r0) }
+                                              UNION { ?value rdfs:label ?n0 . BIND("3" AS ?r0) }
+                                              UNION { ?value skos:prefLabel ?n0 . BIND("4" AS ?r0) }
+                                              BIND(CONCAT(?r0, IF(LANG(?n0) = "en", "0", IF(LANG(?n0) = "it", "1", IF(LANG(?n0) = "", "2", "3"))), "|", STR(?n0)) AS ?k0)
+                                            }
+                                            } GROUP BY ?subject ?value ORDER BY ?subject ?xv }
+                                          } GROUP BY ?subject
+                                        }
+                                        {{/if}}{{/each}}
+                                        } GROUP BY ?subject'
+                                          header='text/csv'
+                                          filename='[[urlParam "resourcelabel" escape=false]]-result.csv'>
+                        <bs-menu-item draggable="false">
+                          <rs-icon icon-type="rounded" icon-name="file_download" class="icon-left" symbol="true"></rs-icon>
+                          <span>Export as CSV</span>
+                        </bs-menu-item>
+                      </mp-sparql-download>
+                    </semantic-search-result>
 
-                                              { 
-                                                ?subject crm:P1_is_identified_by ?appellation .
-                                                ?appellation a crm:E41_Appellation .
-                                                ?appellation crm:P2_has_type <http://www.researchspace.org/resource/system/vocab/resource_type/primary_appellation> . 
-                                                ?appellation crm:P190_has_symbolic_content ?resourceName .
-                                              } UNION {
-                                                  ?subject crm:P170i_time_is_defined_by ?resourceName .
-                                              } UNION {
-                                                  ?subject skos:prefLabel ?resourceName .
-                                              } UNION {
-                                                  ?subject crm:P190_has_symbolic_content ?resourceName .
-                                              }
-
-                                              OPTIONAL {
-                                                  ?subject crm:P67i_is_referred_to_by ?information_object  .
-                                                  ?information_object a crm:E73_Information_Object .
-                                                  ?information_object crm:P2_has_type <http://www.researchspace.org/resource/vocab/text_type/description> .
-                                                  ?information_object crm:P1_is_identified_by ?descriptionAppellation . 
-                                                  ?descriptionAppellation a crm:E41_Appellation . 
-                                                  ?descriptionAppellation crm:P2_has_type <http://www.researchspace.org/resource/system/vocab/resource_type/primary_appellation> . 
-                                                  ?descriptionAppellation crm:P190_has_symbolic_content ?resourceDescription .
-                                              }
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Appellation")}}
-                                                MINUS { ?systemAuthorityItem crm:P1_is_identified_by|crm:P170i_time_is_defined_by ?subject .
-                                                  ?systemAuthorityItem crm:P71i_is_listed_in ?systemAuthority .
-                                                  ?systemAuthority crm:P2_has_type Platform:System_Resource . }
-                                              {{/if}}
-
-                                              {{#if (or 
-                                                (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Actor")
-                                                (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Group")
-                                                (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Person")
-                                              )}}
-                                                MINUS {?subject crm:P2_has_type <http://www.researchspace.org/resource/system/vocab/resource_type/user> .}
-                                              {{/if}}
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Authority_document")}}
-                                                MINUS { ?subject crm:P2_has_type Platform:System_Resource .}
-                                              {{/if}}
-
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Entity")}}
-                                                MINUS { ?configuration <http://www.researchspace.org/pattern/system/resource_configuration/resource_search_listView_column> ?subject .}
-                                              {{/if}}
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Information_object")}}
-                                                MINUS { ?subject a Platform:resource_configuration .}
-                                              {{/if}}
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Term")}}
-                                                MINUS { ?subject crm:P2_has_type <http://www.researchspace.org/resource/system/vocab/resource_type/KP_category> .}
-                                              {{/if}}
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Timespan")}}
-                                                MINUS { 
-                                                  ?entityFormRecordCreation crm:P4_has_time-span ?subject .
-                                                  ?entityFormRecordCreation crm:P2_has_type <http://www.researchspace.org/resource/system/vocab/resource_type/entity_form_record_creation> .
-                                                }
-                                              {{/if}}
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Set")}}
-                                                MINUS {?subject prov:wasAttributedTo ?__useruri__ ; rdfs:label "Uncategorized" .}
-                                              {{/if}}
-
-                                              MINUS {
-                                                ?subject crm:P71i_is_listed_in|skos:inScheme ?systemAuthorityDoc .
-                                                ?systemAuthorityDoc crm:P2_has_type Platform:System_Resource .
-                                              }
-                                            }'
-                                      header='text/csv'
-                                      filename='[[urlParam "resourcelabel" escape=false]]-csv-result.csv'>
-                    <bs-menu-item draggable="false">
-                      <rs-icon icon-type="rounded" icon-name="file_download" class="icon-left" symbol="true"></rs-icon>
-                      <span>Export as CSV</span>
-                    </bs-menu-item>
-                  </mp-sparql-download>
-                </semantic-search-result>
-                  
-                <semantic-search-result>
-                  <mp-sparql-download id='json-result' 
-                                      query='SELECT ?resourceName ?resourceType ?resourceDescription WHERE { 
-                                              BIND("[[urlParam "resourcelabel" escape=false]]" as ?resourceType)
-
-                                              { 
-                                                ?subject crm:P1_is_identified_by ?appellation .
-                                                ?appellation a crm:E41_Appellation .
-                                                ?appellation crm:P2_has_type <http://www.researchspace.org/resource/system/vocab/resource_type/primary_appellation> . 
-                                                ?appellation crm:P190_has_symbolic_content ?resourceName .
-                                              } UNION {
-                                                  ?subject crm:P170i_time_is_defined_by ?resourceName .
-                                              } UNION {
-                                                  ?subject skos:prefLabel ?resourceName .
-                                              } UNION {
-                                                  ?subject crm:P190_has_symbolic_content ?resourceName .
-                                              }
-
-                                              OPTIONAL {
-                                                  ?subject crm:P67i_is_referred_to_by ?information_object  .
-                                                  ?information_object a crm:E73_Information_Object .
-                                                  ?information_object crm:P2_has_type <http://www.researchspace.org/resource/vocab/text_type/description> .
-                                                  ?information_object crm:P1_is_identified_by ?descriptionAppellation . 
-                                                  ?descriptionAppellation a crm:E41_Appellation . 
-                                                  ?descriptionAppellation crm:P2_has_type <http://www.researchspace.org/resource/system/vocab/resource_type/primary_appellation> . 
-                                                  ?descriptionAppellation crm:P190_has_symbolic_content ?resourceDescription .
-                                              }
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Appellation")}}
-                                                MINUS { ?systemAuthorityItem crm:P1_is_identified_by|crm:P170i_time_is_defined_by ?subject .
-                                                  ?systemAuthorityItem crm:P71i_is_listed_in ?systemAuthority .
-                                                  ?systemAuthority crm:P2_has_type Platform:System_Resource . }
-                                              {{/if}}
-
-                                              {{#if (or 
-                                                (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Actor")
-                                                (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Group")
-                                                (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Person")
-                                              )}}
-                                                MINUS {?subject crm:P2_has_type <http://www.researchspace.org/resource/system/vocab/resource_type/user> .}
-                                              {{/if}}
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Authority_document")}}
-                                                MINUS { ?subject crm:P2_has_type Platform:System_Resource .}
-                                              {{/if}}
-
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Entity")}}
-                                                MINUS { ?configuration <http://www.researchspace.org/pattern/system/resource_configuration/resource_search_listView_column> ?subject .}
-                                              {{/if}}
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Information_object")}}
-                                                MINUS { ?subject a Platform:resource_configuration .}
-                                              {{/if}}
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Term")}}
-                                                MINUS { ?subject crm:P2_has_type <http://www.researchspace.org/resource/system/vocab/resource_type/KP_category> .}
-                                              {{/if}}
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Timespan")}}
-                                                MINUS { 
-                                                  ?entityFormRecordCreation crm:P4_has_time-span ?subject .
-                                                  ?entityFormRecordCreation crm:P2_has_type <http://www.researchspace.org/resource/system/vocab/resource_type/entity_form_record_creation> .
-                                                }
-                                              {{/if}}
-
-                                              {{#if (eq "[[urlParam "resourceconfig" escape=false]]" "http://www.researchspace.org/resource/system/resource_configurations_container/data/Set")}}
-                                                MINUS {?subject prov:wasAttributedTo ?__useruri__ ; rdfs:label "Uncategorized" .}
-                                              {{/if}}
-
-                                              MINUS {
-                                                ?subject crm:P71i_is_listed_in|skos:inScheme ?systemAuthorityDoc .
-                                                ?systemAuthorityDoc crm:P2_has_type Platform:System_Resource .
-                                              }
-                                            }'
-                                      header='application/sparql-results+json'
-                                      filename='[[urlParam "resourcelabel" escape=false]]-json-result.json'>
-                    <bs-menu-item draggable="false">
-                      <rs-icon icon-type="rounded" icon-name="file_download" class="icon-left" symbol="true"></rs-icon>
-                      <span>Export as JSON</span>
-                    </bs-menu-item>
-                  </mp-sparql-download>
-                </semantic-search-result>
+                    <semantic-search-result>
+                      <mp-sparql-download id='json-result'
+                                          query='SELECT (?subject AS ?IRI) (STRAFTER(MIN(?nameKey), "|") AS ?{{bindings.0.var1.value}}) {{#if bindings.0.pattern2.value}}(SAMPLE(?c2) AS ?{{bindings.0.var2.value}}){{/if}} {{#if bindings.0.pattern3.value}}(SAMPLE(?c3) AS ?{{bindings.0.var3.value}}){{/if}} {{#if bindings.0.pattern4.value}}(SAMPLE(?c4) AS ?{{bindings.0.var4.value}}){{/if}} {{#each bindings}}{{#if field.value}} (SAMPLE(?f{{@index}}) AS ?{{fvar.value}}){{#if fIri.value}} (SAMPLE(?f{{@index}}i) AS ?{{fvar.value}}_IRI){{/if}}{{/if}}{{/each}} WHERE {
+                                        <http://www.bigdata.com/queryHints#Query> <http://www.bigdata.com/queryHints#chunkSize> "20000" .
+                                        BIND(?subject AS ?item)
+                                        # Name as the list shows it: the preferredLabels of config/ui.prop, first match wins
+                                        # (the digit in ?nameKey), English before untagged before other languages.
+                                        OPTIONAL {
+                                          {
+                                            ?subject a veniss_ontology:Person ; crm:P1_is_identified_by ?xGivenNode .
+                                            ?xGivenNode crm:P2_has_type veniss_types:given_name ; rdfs:label ?xGiven .
+                                            OPTIONAL { ?subject crm:P1_is_identified_by ?xFamilyNode . ?xFamilyNode crm:P2_has_type veniss_types:family_name ; rdfs:label ?xFamily . }
+                                            BIND(CONCAT(COALESCE(CONCAT(STR(?xFamily), ", "), ""), STR(?xGiven)) AS ?xName)
+                                            BIND("1" AS ?xRank)
+                                          } UNION {
+                                            ?subject a veniss_ontology:Group ; crm:P1_is_identified_by ?xApp .
+                                            ?xApp a crm:E41_Appellation ; crm:P2_has_type veniss_types:appellation ; rdfs:label ?xName .
+                                            BIND("2" AS ?xRank)
+                                          } UNION {
+                                            ?subject a veniss_ontology:Source_Primary ; crm:P1_is_identified_by ?xApp .
+                                            ?xApp a crm:E41_Appellation ; crm:P2_has_type veniss_types:attributed_title ; rdfs:label ?xName .
+                                            BIND("3" AS ?xRank)
+                                          } UNION {
+                                            ?subject a veniss_ontology:Source_Secondary ; crm:P1_is_identified_by ?xApp .
+                                            ?xApp a crm:E41_Appellation ; crm:P2_has_type veniss_types:title ; rdfs:label ?xName .
+                                            BIND("4" AS ?xRank)
+                                          } UNION {
+                                            ?subject a veniss_ontology:Island ; crm:P1_is_identified_by ?xApp .
+                                            ?xApp crm:P2_has_type veniss_types:appellation ; rdfs:label ?xName .
+                                            BIND("5" AS ?xRank)
+                                          } UNION {
+                                            ?subject <http://www.researchspace.org/ontology/displayLabel> ?xName . BIND("6" AS ?xRank)
+                                          } UNION {
+                                            ?subject rdfs:label ?xName . BIND("7" AS ?xRank)
+                                          } UNION {
+                                            ?subject skos:prefLabel ?xName . BIND("8" AS ?xRank)
+                                          }
+                                          BIND(CONCAT(?xRank, IF(LANG(?xName) = "en", "0", IF(LANG(?xName) = "", "1", "2")), "|", STR(?xName)) AS ?nameKey)
+                                        }
+                                        {{#if bindings.0.pattern2.value}}
+                                        OPTIONAL {
+                                          {
+                                            SELECT ?item (GROUP_CONCAT(DISTINCT STR(?label); separator=" | ") AS ?c2) WHERE {
+                                              {{bindings.0.pattern2.value}}
+                                            } GROUP BY ?item
+                                          }
+                                        }
+                                        {{/if}}
+                                        {{#if bindings.0.pattern3.value}}
+                                        OPTIONAL {
+                                          {
+                                            SELECT ?item (GROUP_CONCAT(DISTINCT STR(?label); separator=" | ") AS ?c3) WHERE {
+                                              {{bindings.0.pattern3.value}}
+                                            } GROUP BY ?item
+                                          }
+                                        }
+                                        {{/if}}
+                                        {{#if bindings.0.pattern4.value}}
+                                        OPTIONAL {
+                                          {
+                                            SELECT ?item (GROUP_CONCAT(DISTINCT STR(?label); separator=" | ") AS ?c4) WHERE {
+                                              {{bindings.0.pattern4.value}}
+                                            } GROUP BY ?item
+                                          }
+                                        }
+                                        {{/if}}
+                                        # One column per KP in the export category (name + _IRI for links), from the KP select pattern;
+                                        # several values joined with " | ", in the same order in both columns.
+                                        {{#each bindings}}{{#if field.value}}
+                                        OPTIONAL {
+                                          SELECT ?subject (GROUP_CONCAT(?xv; separator=" | ") AS ?f{{@index}}) (GROUP_CONCAT(?xi; separator=" | ") AS ?f{{@index}}i) WHERE {
+                                            { SELECT ?subject ?value
+                                                 (IF(isIRI(?value), COALESCE(STRAFTER(MIN(?k0), "|"), STR(?value)),
+                                                     COALESCE(STR(SAMPLE(?label)), IF(LANG(?value) = "", STR(?value), CONCAT("[", LANG(?value), "] ", STR(?value))))) AS ?xv)
+                                                 (IF(isIRI(?value), STR(?value), "") AS ?xi) WHERE {
+                                              { {{fpattern.value}} }
+                                            OPTIONAL {
+                                              { ?value crm:P1_is_identified_by ?ng . ?ng crm:P2_has_type veniss_types:given_name ; rdfs:label ?ngv .
+                                                OPTIONAL { ?value crm:P1_is_identified_by ?nf . ?nf crm:P2_has_type veniss_types:family_name ; rdfs:label ?nfv . }
+                                                BIND(CONCAT(COALESCE(CONCAT(STR(?nfv), ", "), ""), STR(?ngv)) AS ?n0) BIND("1" AS ?r0) }
+                                              UNION { ?value crm:P1_is_identified_by ?na . ?na crm:P2_has_type ?nat ; rdfs:label ?n0 .
+                                                FILTER(?nat IN (veniss_types:appellation, veniss_types:attributed_title, veniss_types:title)) BIND("2" AS ?r0) }
+                                              UNION { ?value rdfs:label ?n0 . BIND("3" AS ?r0) }
+                                              UNION { ?value skos:prefLabel ?n0 . BIND("4" AS ?r0) }
+                                              BIND(CONCAT(?r0, IF(LANG(?n0) = "en", "0", IF(LANG(?n0) = "it", "1", IF(LANG(?n0) = "", "2", "3"))), "|", STR(?n0)) AS ?k0)
+                                            }
+                                            } GROUP BY ?subject ?value ORDER BY ?subject ?xv }
+                                          } GROUP BY ?subject
+                                        }
+                                        {{/if}}{{/each}}
+                                        } GROUP BY ?subject'
+                                          header='application/sparql-results+json'
+                                          filename='[[urlParam "resourcelabel" escape=false]]-result.json'>
+                        <bs-menu-item draggable="false">
+                          <rs-icon icon-type="rounded" icon-name="file_download" class="icon-left" symbol="true"></rs-icon>
+                          <span>Export as JSON</span>
+                        </bs-menu-item>
+                      </mp-sparql-download>
+                    </semantic-search-result>
+                  </template>
+                </semantic-query>
                 
               </bs-dropdown-menu>
             </bs-dropdown>

@@ -1,18 +1,12 @@
-<!-- Preview of the sectioned form layout (veniss_forms:preview/*), for editors to review before it
-     replaces the live forms. The resource configurations in Blazegraph still point at the live
-     veniss_forms:* templates, so nothing here changes the editor everyone uses.
+<!-- Opens the live forms (veniss_forms:*) outside the resource editor.
 
      ?form=<Name>             empty form (Source_Primary, Source_Secondary, Person, Group, Event,
                               Builtwork_island, Builtwork_building)
-     ?form=<Name>&iri=<IRI>   that record in the new layout
-
-     To go live: copy each preview/<Name> over <Name> and point the embedded preview/Relation
-     partial back at veniss_forms:Relation. -->
+     ?form=<Name>&iri=<IRI>   that record in its form -->
 <div class="container-fluid" style="padding: 20px;">
-  <h2>New form layout: preview</h2>
+  <h2>Forms</h2>
   <div class="alert alert-warning">
-    This is a preview of the new form layout. The saved data is real: <strong>Save</strong> here
-    changes the record exactly as the current form does. Send feedback to the VeNiss team.
+    These are the live forms: <strong>Save</strong> here changes the record.
     <semantic-link iri="https://veniss.net/resource/FormPreview">All forms</semantic-link>
   </div>
 
@@ -20,7 +14,7 @@
     [[!-- Same call the resource editor makes (rsp:SimpleCollectionBrowser): the form gets the record
           as "node" through inline-template options, not as a partial argument. --]]
     <div class="page__content-container resource-editView-form-container">
-      <inline-template template-iri='http://veniss.net/forms/preview/[[urlParam "form"]]'
+      <inline-template template-iri='http://veniss.net/forms/[[urlParam "form"]]'
                        options='{
                          [[#if (urlParam "iri")]]"node": "[[urlParam "iri"]]",[[/if]]
                          "editable": true,
@@ -31,7 +25,7 @@
       </inline-template>
     </div>
   [[else]]
-    <p>Pick a record to see it in the new layout, or open an empty form.</p>
+    <p>Pick a record to open it in its form, or open an empty form.</p>
     <bs-tabs id="vf-preview-tabs" mount-on-enter="true">
       <bs-tab event-key="Source_Primary" title="Primary sources">
         <p style="margin-top: 12px;">

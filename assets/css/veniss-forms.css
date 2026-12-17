@@ -343,6 +343,13 @@
   color: var(--vf-danger);
 }
 
+/* Text without a language picker: the × joins the text box directly, so the
+   box's rounded right corners would show under it. */
+.semantic-form .cardinality-support__single-instance:has(> .cardinality-support__remove-value) .plain-text-field__inputs:not(:has(.plain-text-field__language)) .plain-text-field__text {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
 /* Repeated composite values (dates, relations, …): a light card. */
 .semantic-form .cardinality-support__group-instance {
   padding: 16px;

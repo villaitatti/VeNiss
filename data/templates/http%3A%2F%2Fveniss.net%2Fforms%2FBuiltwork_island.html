@@ -30,57 +30,77 @@
 
 
             ]]">
+    <div class="container-fluid">
+      [[> rsp:FormDefaultActions]]
 
+      <div class="vf-layout vf-preview">
 
-          <div class="row">
-            <div class="col-md-6 col-sm-12">
-              <div id="entity_publication_notes">
-                <semantic-form-text-input placeholder="Enter Notes, if any ..." label="Notes" for="entity_publication_notes"></semantic-form-text-input>
-              </div>
+        <div class="vf-main">
+
+          <semantic-form-recover-notification></semantic-form-recover-notification>
+          <semantic-form-errors></semantic-form-errors>
+          <semantic-form-hidden-input for="type" default-values='["https://veniss.net/ontology#Island","http://www.cidoc-crm.org/P53_Place"]'>
+          </semantic-form-hidden-input>
+
+          <section class="vf-section" id="vf-island-names">
+            <h3 class="vf-section__title">Names</h3>
+            <semantic-form-text-input for="full_name" placeholder="e.g. Isola di San Giorgio in Alga">
+            </semantic-form-text-input>
+            <semantic-form-text-input for="island_label"
+              placeholder="lowercase letters only, e.g. sangiorgioinalga"></semantic-form-text-input>
+            <small class="text-muted">Used to find the island's shapes on the map. Lowercase letters only.</small>
+          </section>
+
+          <section class="vf-section" id="vf-island-location">
+            <h3 class="vf-section__title">Location</h3>
+            <div class="vf-grid vf-grid--date">
+              <semantic-form-text-input for="island_latitude" placeholder="e.g. 45.4127">
+              </semantic-form-text-input>
+              <semantic-form-text-input for="island_longitude" placeholder="e.g. 12.3051">
+              </semantic-form-text-input>
             </div>
-            <div class="col-md-6 col-sm-12">
-              <div id="entity_completed">
-                <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
-              </div>
-            </div>
-          </div>
-                <div class="row">
+            <semantic-form-text-input for="island_geonames" placeholder="e.g. 3164603"></semantic-form-text-input>
+                        {{#if node}}
+                        <semantic-query query='
+                            SELECT ?item ?label ?longitude_label ?latitude_label ?geonames_label ?node {
+                            ?node a <https://veniss.net/ontology#Island>.
+                            ?node rdfs:label ?label.
 
-                    <div class="col-md-6">
-                        <h3>Builtwork Data</h3>
-                        <label style="color: lightsteelblue;">Entity URI: </label>
-                        <p style="color: lightsteelblue;">{{node}}</p>
-                        <!-- Form notifications  -->
-                        <semantic-form-recover-notification></semantic-form-recover-notification>
-                        <semantic-form-errors></semantic-form-errors>
-                        <!-- End form notifications -->
+                            OPTIONAL {
+                                ?node crm:P87_is_identified_by ?latitude.
+                                ?latitude crm:P2_has_type <https://veniss.net/ontology#latitude>.
+                                ?latitude rdfs:label ?latitude_label. 
+                                ?node crm:P87_is_identified_by ?longitude.
+                                ?longitude crm:P2_has_type <https://veniss.net/ontology#longitude>.
+                                ?longitude rdfs:label ?longitude_label. 
+                              }
+                              OPTIONAL {
+                                ?node crm:P48_has_preferred_identifier ?geonames_identifier.
+                                ?geonames_identifier rdfs:label ?geonames_label.
+                              }
 
-                        <semantic-form-hidden-input for="type" default-values='["https://veniss.net/ontology#Island","http://www.cidoc-crm.org/P53_Place"]'>
-                        </semantic-form-hidden-input>
-                        <semantic-form-text-input for="full_name" placeholder="Enter island's full name here...">
-                        </semantic-form-text-input>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <semantic-form-text-input for="island_latitude"
-                                    placeholder="Enter island's latitude...">
-                                </semantic-form-text-input>
-                            </div>
-                            <div class="col-md-6">
-                                <semantic-form-text-input for="island_longitude"
-                                    placeholder="Enter island's longitude...">
-                                </semantic-form-text-input>
-                            </div>
-                        </div>
+                            BIND(<{{node}}> as ?node).
+                        }' template='{{> island_location_template}}'>
+                            <template id='island_location_template'>
+                                {{#each bindings}}
+                                <p></p>
+                                <div style="height:400px; width: 100%;">
+                                    <semantic-map id='location_map' query='SELECT ?lat ?lng ?description ?link ?node WHERE {
+                                        VALUES(?lat ?lng ?description ?link) {
+                                        ("{{latitude_label.value}}" "{{longitude_label.value}}" "{{node.value}}" <http://www.wikidata.org/entity/Q22132500>)
+                                  }
+                                }'>
+                                    </semantic-map>
+                                </div>
+                                {{/each}}
+                            </template>
+                        </semantic-query>
+                        {{/if}}
+          </section>
 
-                        <semantic-form-text-input for="island_label"
-                            placeholder="Enter island's label (only lowercase letters)"></semantic-form-text-input>
-                            <semantic-form-text-input for="island_geonames"></semantic-form-text-input>
-                        
-                            <!-- <semantic-context repository='sari-rds'>
-                            <semantic-form-autocomplete-input for="island_geonames" label="Geonames Identifier"
-                                placeholder="Search for a geonames ID..."></semantic-form-autocomplete-input>
-                        </semantic-context> -->
-
+          <section class="vf-section" id="vf-island-phases">
+            <h3 class="vf-section__title">Island phases</h3>
+            {{#unless node}}<p class="vf-hint">The phases map appears once the island is saved.</p>{{/unless}}
                         {{#if node}}
                         <semantic-query query='SELECT ?item ?label {
                             <{{node}}> rdfs:label ?label.
@@ -91,7 +111,6 @@
                                 <p></p>
 
                                 <div style='height: 500px;'>
-                                    <h3>Island Phases</h3>
                                     <semantic-map-controls 
                                         id="island-phases-map-controls" 
                                         target-map-id="island-phases-map"
@@ -177,59 +196,39 @@ ORDER BY ?bw_id
                             </template>
                         </semantic-query>
                         {{/if}}
-                    </div>
-                    <div class="col-md-6">
-                        <h3>Island LocationS</h3>
-                        {{#if node}}
-                        <semantic-query query='
-                            SELECT ?item ?label ?longitude_label ?latitude_label ?geonames_label ?node {
-                            ?node a <https://veniss.net/ontology#Island>.
-                            ?node rdfs:label ?label.
+          </section>
+        </div>
 
-                            OPTIONAL {
-                                ?node crm:P87_is_identified_by ?latitude.
-                                ?latitude crm:P2_has_type <https://veniss.net/ontology#latitude>.
-                                ?latitude rdfs:label ?latitude_label. 
-                                ?node crm:P87_is_identified_by ?longitude.
-                                ?longitude crm:P2_has_type <https://veniss.net/ontology#longitude>.
-                                ?longitude rdfs:label ?longitude_label. 
-                              }
-                              OPTIONAL {
-                                ?node crm:P48_has_preferred_identifier ?geonames_identifier.
-                                ?geonames_identifier rdfs:label ?geonames_label.
-                              }
+        <nav class="vf-index" aria-label="Form sections">
+          <details class="vf-index__box" open>
+            <summary class="vf-index__toggle" title="Show or hide the list of sections">Sections</summary>
+            <a class="vf-index__link" href="#vf-island-names"><span class="vf-index__text">Names</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-island-location"><span class="vf-index__text">Location</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-island-phases"><span class="vf-index__text">Island phases</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link vf-index__link--panel" href="#vf-island-panel"><span class="vf-index__text">Publishing</span></a>
+          </details>
+        </nav>
 
-                            BIND(<{{node}}> as ?node).
-                        }' template='{{> island_location_template}}'>
-                            <template id='island_location_template'>
-                                {{#each bindings}}
-                                <p></p>
-                                <div style="height:400px; width: 100%;">
-                                    <semantic-map id='location_map' query='SELECT ?lat ?lng ?description ?link ?node WHERE {
-                                        VALUES(?lat ?lng ?description ?link) {
-                                        ("{{latitude_label.value}}" "{{longitude_label.value}}" "{{node.value}}" <http://www.wikidata.org/entity/Q22132500>)
-                                  }
-                                }'>
-                                    </semantic-map>
-                                </div>
-                                {{/each}}
-                            </template>
-                        </semantic-query>
-                        {{/if}}
-                    </div>
-                </div>
+        <aside class="vf-panel" id="vf-island-panel" aria-label="Publishing">
+          <details class="vf-panel__box" open>
+            <summary class="vf-panel__toggle" title="Show or hide this panel">Publishing</summary>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Publishing</h3>
+              <div id="entity_completed">
+                <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
+              </div>
+              <div id="entity_publication_notes">
+                <semantic-form-text-input placeholder="Anything other editors should know" label="Notes" for="entity_publication_notes"></semantic-form-text-input>
+              </div>
+            </div>
+            {{#if node}}<p class="vf-record-uri">Record URI: {{node}}</p>{{/if}}
+          </details>
+        </aside>
+      </div>
 
-
-                <!-- <div style='height: 35vw;'>
-                </div>
-                  <h3>BIM Model</h3>
-                    <div style="height:500px; border: 1px solid grey; border-radius: 2px;">
-                        <bim-viewer ifcurl='/assets/ed_2.ifc'>
-                    </bim-viewer>
-                    </div> -->
+    </div>
 
         </semantic-form>
-        [[> rsp:FormDefaultActions]]
     </bs-panel>
     </bs-col>
 </bs-row>

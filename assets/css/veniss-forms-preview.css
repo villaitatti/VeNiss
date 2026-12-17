@@ -1,13 +1,12 @@
 @import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap");
 
 /* ===========================================================================
-   VeNiss forms: sectioned layout PREVIEW (data/templates/…forms%2Fpreview%2F*)
+   VeNiss forms: sectioned layout (data/templates/…veniss.net%2Fforms%2F*)
 
-   Every rule is scoped to .vf-preview, the class on each preview form's
-   layout root (<div class="vf-layout vf-preview">). The live forms
-   (veniss_forms:*) never carry it, so nothing here reaches them; their
-   styles stay in veniss-forms.css. To go live, merge this file into
-   veniss-forms.css and copy the preview templates over the live ones.
+   Every rule is scoped to .vf-preview, the class on each sectioned form's
+   layout root (<div class="vf-layout vf-preview">; the name dates from its
+   preview). Other forms (vocab/*, Actor) do not carry it and keep the styles
+   in veniss-forms.css.
    =========================================================================== */
 
 .vf-preview {
@@ -15,8 +14,7 @@
 }
 
 
-/* New sectioned layout only (forms/preview/*): the live forms keep the
-   platform look until the preview is approved. */
+/* Sectioned layout only: other forms keep the platform look. */
 .semantic-form:has(.vf-preview) {
   font-family: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
 }
@@ -99,12 +97,13 @@
 
      nav.vf-index    jump links to each section
      div.vf-main     section.vf-section > h3.vf-section__title + fields
-     aside.vf-panel  images (collapsible <details>), rights, publishing
+     aside.vf-panel  publishing (images, if not a section of their own)
 
    Width comes from the form container (frames resize independently of the
    window): one column under 760px, main + panel up to 1100px, then the index
-   gets its own column. The panel and index stick inside .form-scroll-area,
-   the platform's scroll container. */
+   gets its own column. The index sticks inside .form-scroll-area, the
+   platform's scroll container. The panel scrolls with the page: a nested
+   scroll box there trapped touchpad scrolling. */
 
 .semantic-form .vf-preview.vf-layout {
   --vf-index-w: 190px;
@@ -174,6 +173,15 @@
   padding: 0 16px 16px;
 }
 
+/* Room below the last section: the layout clips overflow (overflow: clip),
+   so a picker dropdown opened near the end would be cut off. A pseudo
+   element, not padding, so the container queries' padding can't reset it. */
+.semantic-form .vf-preview .vf-main::after {
+  content: "";
+  display: block;
+  height: 360px;
+}
+
 .semantic-form .vf-preview .vf-panel {
   padding: 14px 16px 16px;
   background: var(--vf-paper);
@@ -201,9 +209,8 @@
   text-decoration: none;
 }
 
-/* Filled fields out of all visible fields, per section. A field is a
-   labelled input that is not inside another labelled one (dates and
-   composites count once); hidden tabs and switch cases are not counted. */
+/* "2 of 6": filled out of visible fields per section, written by the
+   script in config/page-layout/html-head.hbs (CSS can't read typed values). */
 .semantic-form .vf-preview .vf-count {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -211,80 +218,774 @@
   white-space: nowrap;
 }
 
-.semantic-form .vf-preview.vf-layout {
-  counter-reset: vf-f1 vf-t1 vf-f2 vf-t2 vf-f3 vf-t3 vf-f4 vf-t4 vf-f5 vf-t5 vf-f6 vf-t6;
+/* Action buttons: the card's header, kept in view while the form scrolls
+   (reachable on small and touch screens). The card drops its top edge. */
+.semantic-form .container-fluid:has(> .vf-preview) {
+  --vf-bar-h: 58px; /* bar height, so the sticky index clears it */
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(1) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
-  counter-increment: vf-t1;
+.semantic-form .container-fluid:has(> .vf-preview) > .btn-group:has(> .btn-form-actions) {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  min-height: var(--vf-bar-h);
+  margin: 0 !important;
+  padding: 10px 16px;
+  border: 1px solid var(--vf-line);
+  border-radius: 8px 8px 0 0;
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(1) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
-  counter-increment: vf-t1 vf-f1;
+.semantic-form .container-fluid:has(> .btn-group > .btn-form-actions) > .vf-preview.vf-layout {
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
 }
 
-.semantic-form .vf-preview .vf-index__link:nth-of-type(1) .vf-count::after {
-  content: counter(vf-f1) " of " counter(vf-t1);
+/* Building: uses and phases timeline (semantic-timeline, vis.js). Rows come
+   from the `groups` className; phases are background items across all rows. */
+.semantic-form .vf-preview .vf-history {
+  margin-top: 12px;
+  font-size: 13px;
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(2) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
-  counter-increment: vf-t2;
+.semantic-form .vf-preview .vf-history .vis-timeline {
+  border-color: var(--vf-line);
+  border-radius: 6px;
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(2) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
-  counter-increment: vf-t2 vf-f2;
+.semantic-form .vf-preview .vf-history .vis-label {
+  font-weight: 600;
+  color: var(--vf-ink);
 }
 
-.semantic-form .vf-preview .vf-index__link:nth-of-type(2) .vf-count::after {
-  content: counter(vf-f2) " of " counter(vf-t2);
+/* Every row as tall as one with a bar, empty ones included: vis.js sizes a row from
+   max(label, items), so a min-height on the label's inner box sets the row height. */
+.semantic-form .vf-preview .vf-history .vis-label .vis-inner {
+  min-height: 40px;
+  padding: 10px 12px;
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(3) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
-  counter-increment: vf-t3;
+.semantic-form .vf-preview .vf-history .vis-item.vis-range {
+  border: 0;
+  border-radius: 4px;
+  color: #fff;
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(3) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
-  counter-increment: vf-t3 vf-f3;
+.semantic-form .vf-preview .vf-history .vis-group.vf-history__row--type .vis-item.vis-range { background: #2f6f8f; }
+.semantic-form .vf-preview .vf-history .vis-group.vf-history__row--use .vis-item.vis-range { background: #7a5c2e; }
+.semantic-form .vf-preview .vf-history .vis-group.vf-history__row--function .vis-item.vis-range { background: #4d7a4a; }
+
+.semantic-form .vf-preview .vf-history .vis-group.vf-history__row--2d .vis-item.vis-range,
+.semantic-form .vf-preview .vf-history .vis-group.vf-history__row--3d .vis-item.vis-range {
+  color: var(--vf-ink);
+  background: #fff;
+  border: 1.5px solid #3b6fb6;
+  cursor: pointer;
 }
 
-.semantic-form .vf-preview .vf-index__link:nth-of-type(3) .vf-count::after {
-  content: counter(vf-f3) " of " counter(vf-t3);
+.semantic-form .vf-preview .vf-history .vis-group.vf-history__row--3d .vis-item.vis-range {
+  border-color: #8a4fb0;
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(4) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
-  counter-increment: vf-t4;
+.semantic-form .vf-preview .vf-history .vis-group.vf-history__row--2d .vis-item.vis-range:hover,
+.semantic-form .vf-preview .vf-history .vis-group.vf-history__row--3d .vis-item.vis-range:hover {
+  border-color: var(--vf-accent);
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(4) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
-  counter-increment: vf-t4 vf-f4;
+.semantic-form .vf-preview .vf-history .vis-item.vis-background {
+  background: rgba(138, 143, 160, 0.10);
+  border-left: 2px solid #b9bdc8;
 }
 
-.semantic-form .vf-preview .vf-index__link:nth-of-type(4) .vf-count::after {
-  content: counter(vf-f4) " of " counter(vf-t4);
+.semantic-form .vf-preview .vf-history .vis-item.vis-background:nth-child(even) {
+  background: rgba(138, 143, 160, 0.04);
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(5) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
-  counter-increment: vf-t5;
+.semantic-form .vf-preview .vf-history__use,
+.semantic-form .vf-preview .vf-history__phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(5) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
-  counter-increment: vf-t5 vf-f5;
+.semantic-form .vf-preview .vf-history__chip {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fff;
+  border-radius: 3px;
 }
 
-.semantic-form .vf-preview .vf-index__link:nth-of-type(5) .vf-count::after {
-  content: counter(vf-f5) " of " counter(vf-t5);
+.semantic-form .vf-preview .vf-history__chip--2d { background: #3b6fb6; }
+.semantic-form .vf-preview .vf-history__chip--3d { background: #8a4fb0; }
+
+.semantic-form .vf-preview .vf-history__chip.is-missing {
+  color: #9aa0a8;
+  background: transparent;
+  border: 1px dashed #c3c7ce;
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(6) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator) {
-  counter-increment: vf-t6;
+/* Building phases: "Choose on map" dialog (rendered outside the form, so not scoped). */
+.vf-phase-map,
+.vf-phase-map__inner {
+  height: 65vh;
+  overflow: hidden;
+  border-radius: 6px;
 }
 
-.semantic-form .vf-preview .vf-main > .vf-section:nth-of-type(6) .semantic-form-input-decorator--with-header:not(.semantic-form-input-decorator--with-header .semantic-form-input-decorator):has(:is(input.form-control:not([value=""]), textarea:not(:placeholder-shown), input[type=checkbox]:checked, .RemovableBadge, .Select-value, .resource-card)) {
-  counter-increment: vf-t6 vf-f6;
+.vf-phase-map__inner {
+  position: relative;
 }
 
-.semantic-form .vf-preview .vf-index__link:nth-of-type(6) .vf-count::after {
-  content: counter(vf-f6) " of " counter(vf-t6);
+/* Physical phases order (html-head.hbs, orderedPhases): the RS list of phase instances is a
+   flex column ordered by the script; anything else in it (the add button) stays last. */
+.semantic-form .vf-preview .vf-phase-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.semantic-form .vf-preview .vf-phase-list > :not(.cardinality-support__group-instance) {
+  order: 100000;
+}
+
+.semantic-form .vf-preview .vf-phase__head[draggable="true"] {
+  cursor: grab;
+}
+
+.semantic-form .vf-preview .vf-phase--dragging {
+  opacity: 0.5;
+}
+
+.semantic-form .vf-preview .vf-phase--drop-before {
+  box-shadow: 0 -3px 0 #2f6f8f;
+}
+
+.semantic-form .vf-preview .vf-phase--drop-after {
+  box-shadow: 0 3px 0 #2f6f8f;
+}
+
+/* 3D picker: the controls are only there for their timeline (year buttons). */
+.vf-phase-map--3d .SemanticMapControls--mapControlsContainer {
+  display: none;
+}
+
+
+/* Layer buttons above the picker maps: survey years (3D) and sources (2D, mirrors the RS
+   colour legend, which is hidden). */
+.vf-phase-map:not(.vf-phase-map--3d) [class*="colorsLegend"] {
+  display: none;
+}
+
+.vf-pick-layers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.vf-pick-layers:empty {
+  display: none;
+}
+
+.vf-pick-layers__label,
+.vf-pick3d-years__label {
+  margin-right: 4px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.vf-pick-layers [aria-pressed="true"] {
+  background: #2f6f8f;
+  border-color: #2f6f8f;
+  color: #fff;
+}
+
+.vf-pick-layers [aria-pressed="false"] {
+  color: #9ca3af;
+}
+
+.vf-pick-layers small {
+  opacity: 0.75;
+}
+
+.vf-pick-layers__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: baseline;
+}
+
+.vf-pick-layers [aria-pressed="false"] .vf-pick-layers__swatch {
+  opacity: 0.3;
+}
+
+/* 3D picker: "Loading 3D…" over the map until it is in 3D (html-head.hbs, pick3dMaps). */
+.vf-phase-map--3d {
+  position: relative;
+}
+
+.vf-phase-map__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1100; /* above RS's own loading overlay (1000) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef0f2;
+  color: #6b7280;
+  font-size: 14px;
+  transition: opacity 0.3s ease;
+}
+
+.vf-phase-map--ready .vf-phase-map__cover {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* RS gives the controls position:absolute; height:100% of an ancestor; set it here.
+   The sidebar stays hidden (building template); only the layer legend is used. */
+.vf-phase-map__inner .SemanticMapControls--mapControlsContainer {
+  top: 0;
+  left: 0;
+  height: 65vh;
+}
+
+.vf-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 170px;
+  font-size: 13px;
+}
+
+.vf-pick__taken {
+  color: var(--vf-muted, #6b7280);
+}
+
+/* Phase row: Begin | End, then 2D footprint | 3D model, then "Choose on map" under the 2D field. */
+.semantic-form .vf-preview .vf-phase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(220px, 300px);
+  /* Title row, then the viewer spans the three field rows: the last row (Choose on map)
+     takes the extra height, so Begin/End and 2D/3D stay together at the top. */
+  grid-template-rows: auto auto auto 1fr;
+  gap: 4px 16px;
+}
+
+.semantic-form .vf-preview .vf-phase__dates {
+  grid-column: 1 / 3;
+}
+
+.semantic-form .vf-preview .vf-phase__dates-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.semantic-form .vf-preview .vf-phase__pick-cell {
+  grid-column: 1;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.semantic-form .vf-preview .vf-phase__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.semantic-form .vf-preview .vf-phase__pick::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4 9 2 3 4v18l6-2 6 2 6-2V2l-6 2zm-1 15.7-4-1.4V4.3l4 1.4v14z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4 9 2 3 4v18l6-2 6 2 6-2V2l-6 2zm-1 15.7-4-1.4V4.3l4 1.4v14z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.semantic-form .vf-preview .vf-phase__pick[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Layout without the side panel (Building form): the panel column collapses, and the
+   layout is the reference box for .vf-live3d. */
+.semantic-form .vf-preview.vf-layout--no-panel {
+  --vf-panel-w: 0px;
+  position: relative;
+}
+
+/* The form's one 3D viewer (tileset-3d-viewer): off-screen until the page script places it
+   over a phase viewer's stage with inline left/top/width/height. */
+.semantic-form .vf-preview .vf-live3d {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: 300px;
+  height: 220px;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 0 0 6px 6px;
+}
+
+/* Phase viewer, right of the phase fields. Same white background as the card: no
+   panel look. */
+.semantic-form .vf-preview .vf-phase__viz {
+  grid-column: 3;
+  grid-row: 2 / span 3;
+  align-self: start;
+  margin-top: 4px;
+  border: 1px solid var(--vf-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.semantic-form .vf-preview .vf-viz__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 10px;
+  font-size: 12px;
+  color: #6b7280;
+  border-bottom: 1px solid var(--vf-line);
+}
+
+.semantic-form .vf-preview .vf-viz__seg {
+  display: inline-flex;
+  border: 1px solid var(--vf-line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.semantic-form .vf-preview .vf-viz__seg button {
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b7280;
+  background: #fff;
+  border: 0;
+}
+
+.semantic-form .vf-preview .vf-viz__seg button + button {
+  border-left: 1px solid var(--vf-line);
+}
+
+.semantic-form .vf-preview .vf-viz__seg button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--vf-accent, #0c3146);
+}
+
+.semantic-form .vf-preview .vf-viz__seg button:disabled {
+  color: #c3c7ce;
+  background: #f8f8f9;
+  cursor: not-allowed;
+}
+
+.semantic-form .vf-preview .vf-viz__stage {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  background: #eef0f2;
+}
+
+.semantic-form .vf-preview .vf-viz__stage img {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  max-width: none;
+}
+
+.semantic-form .vf-preview .vf-viz__stage svg {
+  position: absolute;
+  inset: 0;
+}
+
+.semantic-form .vf-preview .vf-viz__cur {
+  fill: rgba(59, 111, 182, 0.4);
+  stroke: #3b6fb6;
+  stroke-width: 2;
+}
+
+.semantic-form .vf-preview .vf-viz__prev {
+  fill: none;
+  stroke: #6b7280;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.semantic-form .vf-preview .vf-viz__empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #6b7280;
+}
+
+.semantic-form .vf-preview .vf-viz__foot {
+  min-height: 24px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #6b7280;
+  border-top: 1px solid var(--vf-line);
+}
+
+/* Overlapping or reversed dates (html-head.hbs, phaseOverlaps): warning under the phase. */
+.semantic-form .vf-preview .vf-phase--overlap .vf-phase__dates input {
+  border-color: #c2410c;
+  background: #fff7ed;
+}
+
+.semantic-form .vf-preview .vf-phase--overlap::after {
+  content: "⚠ " attr(data-vf-overlap);
+  grid-column: 1 / -1;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: #9a3412;
+  background: #fff7ed;
+  border-radius: 4px;
+}
+
+.semantic-form .vf-preview .cardinality-support__group-instance:has(> * .vf-phase--overlap) {
+  border-color: #f0b38a;
+}
+
+/* 3D model: picker button, "Use <2D id>", and what the manifest says (html-head.hbs, renderSuggest). */
+.semantic-form .vf-preview .vf-phase__suggest {
+  margin-top: 6px;
+}
+
+.semantic-form .vf-preview .vf-phase__3d-info {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #6b7280;
+}
+
+.semantic-form .vf-preview .vf-phase__3d-info--missing {
+  color: #9a3412;
+}
+
+
+/* Publishing row (Building form, under Name and island): the checkbox and its label sit
+   on the line of the Notes input, not at the top of the cell. */
+.semantic-form .vf-preview .vf-publishing {
+  align-items: end;
+}
+
+.semantic-form .vf-preview .vf-publishing #entity_completed .semantic-form-input-decorator {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-bottom: 0;
+}
+
+.semantic-form .vf-preview .vf-publishing #entity_completed .semantic-form-input-decorator__header {
+  margin: 0;
+}
+
+.semantic-form .vf-preview .vf-publishing #entity_completed .semantic-form-checkbox-input__label {
+  margin: 0;
+}
+
+/* Phase card title line (html-head.hbs, renderHead). */
+.semantic-form .vf-preview .vf-phase__head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 6px;
+  padding-bottom: 8px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--vf-line);
+}
+
+.semantic-form .vf-preview .vf-phase__head b {
+  font-variant-numeric: tabular-nums;
+}
+
+.semantic-form .vf-preview .vf-phase__remove {
+  margin-left: auto;
+}
+
+.semantic-form .vf-preview .vf-chip {
+  padding: 1px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border-radius: 10px;
+  color: #fff;
+}
+
+.semantic-form .vf-preview .vf-chip--2d { background: #3b6fb6; }
+.semantic-form .vf-preview .vf-chip--3d { background: #8a4fb0; }
+.semantic-form .vf-preview .vf-chip--missing {
+  color: #9aa0a8;
+  background: none;
+  border: 1px dashed #c3c7ce;
+}
+
+/* The title line replaces RS's "Physical Phase" header and the card's × (Remove phase
+   presses it), and the add button reads "Add phase". */
+.semantic-form .vf-preview #vf-building-phases .semantic-form-input-decorator__header:has(a[href*="physical-change-presence"]),
+.semantic-form .vf-preview #vf-building-phases .cardinality-support__group-instance:has(> .composite-input > .vf-phase) > .cardinality-support__remove-value {
+  display: none;
+}
+
+.semantic-form .vf-preview .cardinality-support:has(> .cardinality-support__group-instance > .composite-input > .vf-phase) > .cardinality-support__add-value .cardinality-support__add-value-btn span {
+  font-size: 0;
+}
+
+.semantic-form .vf-preview .cardinality-support:has(> .cardinality-support__group-instance > .composite-input > .vf-phase) > .cardinality-support__add-value .cardinality-support__add-value-btn span::after {
+  content: "Add phase";
+  font-size: 14px;
+}
+
+/* One × per field: 2D has the select's own clear, 3D is plain text. Begin and End keep
+   theirs (the date field has no other way to clear). */
+.semantic-form .vf-preview :is(.vf-phase__2d, .vf-phase__3d) .cardinality-support__single-instance > .cardinality-support__remove-value {
+  display: none;
+}
+
+.semantic-form .vf-preview .vf-phase__suggest:empty {
+  display: none;
+}
+
+.semantic-form .vf-preview .vf-phase__suggest .btn-link {
+  padding: 2px 0;
+  font-size: 12.5px;
+}
+
+/* Uses over time (.vf-use, Building form): one line per entry, a colour square matching
+   its timeline row | type | Begin | End | ×. Begin/End labels only on the first line. */
+.semantic-form .vf-preview .vf-use--type { --vf-use-c: #2f6f8f; }
+.semantic-form .vf-preview .vf-use--use { --vf-use-c: #7a5c2e; }
+.semantic-form .vf-preview .vf-use--function { --vf-use-c: #4d7a4a; }
+
+.semantic-form .vf-preview .vf-use .cardinality-support__group-instance:not(.cardinality-support_no-header) {
+  position: relative;
+  margin: 0;
+  padding: 6px 40px 6px 22px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--vf-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.semantic-form .vf-preview .vf-use .cardinality-support__group-instance:not(.cardinality-support_no-header)::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  bottom: 20px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--vf-use-c);
+}
+
+.semantic-form .vf-preview .vf-use .cardinality-support__group-instance:not(.cardinality-support_no-header) > .composite-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: 12px;
+  align-items: end;
+}
+
+.semantic-form .vf-preview .vf-use .cardinality-support__group-instance.cardinality-support_no-header {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.semantic-form .vf-preview .vf-use .cardinality-support_no-header > .composite-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+/* Begin and End on one line with the type: no field-specific top margin on their labels. */
+.semantic-form .vf-preview .vf-use .semantic-form-input-decorator__header {
+  margin-top: 0 !important;
+}
+
+.semantic-form .vf-preview .vf-use .cardinality-support__group-instance:not(.cardinality-support_no-header) > .cardinality-support__remove-value {
+  position: absolute;
+  top: auto;
+  right: 0;
+  bottom: 10px;
+}
+
+/* The type column needs no label (the sub-title names it); keep its height on the first line. */
+.semantic-form .vf-preview .vf-use .semantic-form-input-decorator--with-header:has(.semantic-form-tree-picker-input) > .semantic-form-input-decorator__header {
+  visibility: hidden;
+}
+
+.semantic-form .vf-preview .vf-use .cardinality-support > .cardinality-support__group-instance:not(.cardinality-support_no-header):not(:first-child) .semantic-form-input-decorator__header {
+  display: none;
+}
+
+/* Type tag: sentence case, quiet, instead of the uppercase grey badge. */
+.semantic-form .vf-preview .vf-use :is(.RemovableBadge, .RemovableBadge__content, .RemovableBadge__remove) {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--vf-ink, #1f2933);
+  background: #eff1f4;
+}
+
+/* Add buttons as actions; an empty group says so. */
+.semantic-form .vf-preview .vf-use .cardinality-support__add-value-btn span {
+  font-size: 0;
+}
+
+.semantic-form .vf-preview .vf-use .cardinality-support__add-value-btn span::after {
+  font-size: 14px;
+}
+
+.semantic-form .vf-preview .vf-use--type .cardinality-support__add-value-btn span::after { content: "Add building type"; }
+.semantic-form .vf-preview .vf-use--use .cardinality-support__add-value-btn span::after { content: "Add use"; }
+.semantic-form .vf-preview .vf-use--function .cardinality-support__add-value-btn span::after { content: "Add function"; }
+
+.semantic-form .vf-preview .vf-use:not(:has(.cardinality-support__group-instance))::before {
+  content: "None yet";
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* Use that starts before the earliest phase (html-head.hbs, useChecks). */
+.semantic-form .vf-preview .vf-use .vf-use--warn .date-picker-field input {
+  border-color: #f0b38a;
+  background: #fff7ed;
+}
+
+.semantic-form .vf-preview .vf-use .vf-use--warn::after {
+  content: "⚠ " attr(data-vf-warn);
+  display: block;
+  margin-top: 8px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: #9a3412;
+  background: #fff7ed;
+  border-radius: 4px;
+}
+
+/* Medium form: the phase viewer goes under the fields, full width. */
+@container veniss-form (max-width: 700px) {
+  .semantic-form .vf-preview .vf-phase {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .semantic-form .vf-preview .vf-phase__dates,
+  .semantic-form .vf-preview .vf-phase__viz {
+    grid-column: 1 / -1;
+  }
+
+  .semantic-form .vf-preview .vf-phase__viz {
+    grid-row: auto;
+  }
+}
+
+/* Narrow form: one column. */
+@container veniss-form (max-width: 560px) {
+  .semantic-form .vf-preview .vf-phase,
+  .semantic-form .vf-preview .vf-phase__dates-grid,
+  .semantic-form .vf-preview .vf-use .cardinality-support__group-instance:not(.cardinality-support_no-header) > .composite-input {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Dates are mostly centuries old: no calendar popup, the editor types a year
+   (or YYYY-MM, DD/MM/YYYY); DatePickerInput completes it to a full date. */
+.semantic-form .vf-preview .date-picker-field .rdtPicker {
+  display: none !important;
+}
+
+/* Location: space between the place picker row and the carrier row. */
+.semantic-form .vf-preview #vf-location .row + .row {
+  margin-top: 16px;
+}
+
+/* Location as it will read once saved (filled by html-head.hbs). */
+.semantic-form .vf-preview .vf-location-label {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--vf-ink);
+  background: var(--vf-subtle);
+  border: 1px solid var(--vf-line);
+  border-radius: var(--vf-radius);
+  overflow-wrap: anywhere;
+}
+
+.semantic-form .vf-preview .vf-location-label::before {
+  content: "Shown as: ";
+  font-weight: 600;
+  color: var(--vf-muted);
+}
+
+.semantic-form .vf-preview .vf-location-label[hidden] {
+  display: none;
+}
+
+/* Hidden inputs still get a decorator, and it draws the field's "?" help
+   button (Decorations.tsx renderInfo); nothing to explain on a hidden field. */
+.semantic-form:has(.vf-preview) .semantic-form-input-decorator__input:has(> .semantic-form-validation-messages:only-child) + .semantic-form-input-decorator__description-icon {
+  display: none;
+}
+
+/* Location switch (semantic-form-switch renders a native <select>). */
+.semantic-form .vf-preview .form-switch__select {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 220px;
+  max-width: 100%;
+  height: var(--input-height);
+  margin-bottom: 8px;
+  padding: 0 32px 0 12px;
+  font-size: var(--input-font-size);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--vf-ink);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7280' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;
+  border: 1px solid var(--vf-line);
+  border-radius: var(--vf-radius);
+  box-shadow: none;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.semantic-form .vf-preview .form-switch__select:hover {
+  border-color: var(--color-border-darker);
+}
+
+.semantic-form .vf-preview .form-switch__select:focus {
+  outline: none;
+  border-color: var(--vf-accent);
+  box-shadow: 0 0 0 3px var(--vf-focus);
 }
 
 /* "Images and publishing" link: only needed while the panel sits below. */
@@ -310,7 +1011,7 @@
   font-size: 17px;
   font-weight: 600;
   line-height: 1.3;
-  color: var(--vf-ink);
+  color: var(--vf-accent-hover);
 }
 
 .semantic-form .vf-preview .vf-hint {
@@ -797,14 +1498,6 @@
     border-left: 1px solid var(--vf-line);
   }
 
-  /* The column stays full height and grey; its content sticks. */
-  .semantic-form .vf-preview .vf-panel__box {
-    position: sticky;
-    top: 0;
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
-  }
-
   .semantic-form .vf-preview .vf-panel:has(> .vf-panel__box:not([open])) {
     padding: 14px 0;
   }
@@ -829,7 +1522,7 @@
 
   .semantic-form .vf-preview .vf-index__box {
     position: sticky;
-    top: 14px;
+    top: calc(var(--vf-bar-h, 0px) + 14px);
   }
 
   .semantic-form .vf-preview .vf-index__link {

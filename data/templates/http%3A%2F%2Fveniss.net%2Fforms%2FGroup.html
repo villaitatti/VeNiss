@@ -45,56 +45,23 @@
   <div class="form-scroll-area">
     <div class="container-fluid">
 
-      <bs-row>
-        <bs-col md="6" sm="12">
-          <div id="group_appellation">
-            <semantic-form-text-input label="Name" placeholder="Enter Group name ..." for="group_appellation" languages='["en","it"]'></semantic-form-text-input>
-          </div>
-        </bs-col>
+      <semantic-form-errors></semantic-form-errors>
+      [[> rsp:FormDefaultActions]]
 
-        <bs-col md="6" sm="12">
-          [[> rsp:FormAssetSidebar imagesOnly=true]]
-        </bs-col>
-      </bs-row>
+      <div class="vf-layout vf-preview">
 
-    <bs-row>
-      <bs-col md="6" sm="12">
-        <div id="entity_hide_image">
-          <semantic-form-checkbox-input label="Is the image to be hidden?" for='entity_hide_image'>
-          </semantic-form-checkbox-input>
-        </div>
-      </bs-col>
-    </bs-row>
+        <div class="vf-main">
 
-    <bs-row>
-      <bs-col md="6" sm="12">
-        <div id="entity_publication_notes">
-          <semantic-form-text-input placeholder="Enter Notes, if any ..." label="Notes" for="entity_publication_notes"></semantic-form-text-input>
-        </div>
-      </bs-col>
-      <bs-col md="6" sm="12">
-        <div id="entity_completed">
-          <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
-          </semantic-form-checkbox-input>
-      </bs-col>
-    </bs-row>
-
-
-      <div data-flex-layout="row stretch-stretch">
-
-        <bs-tabs id="tabs">
-          
-          <bs-tab event-key="1" title="Details">
-
-            <bs-row>
-
-
-              <bs-col lg="6" md="12" sm="12">
+          <section class="vf-section" id="vf-group-name">
+            <h3 class="vf-section__title">Name and type</h3>
+            <div id="group_appellation">
+              <semantic-form-text-input label="Name" placeholder="e.g. Scuola di San Marco" for="group_appellation" languages='["en","it"]'></semantic-form-text-input>
+            </div>
                 <div id="group_type">
                   <semantic-form-tree-picker-input 
                     label="Type" 
                     for='group_type'
-                    placeholder="Click the + button and drag and drop"
+                    placeholder="Choose the type of group"
                     nested-form-template='{{{{raw}}}}{{> veniss_forms_vocab:Actor nested=true editable=true mode="new" broader="https://veniss.net/resource/vocab/actor_types/7a5c1534-74b2-11ee-a7ed-3a5becfe4abe" }}{{{{/raw}}}}'
                     scheme-page-button-config='{
                       "iri": "http://www.researchspace.org/resource/ThinkingFrames",
@@ -104,98 +71,103 @@
                     }'>
                   </semantic-form-tree-picker-input>
                 </div>
-              </bs-col>
-            </bs-row>
+          </section>
 
-            <bs-row>
-              <bs-col lg="12" md="12" sm="12">
-              <div id="group_formation_date">
-                <semantic-form-composite-input 
-                  label="Formation date"
-                  for='group_formation_date' 
-                  new-subject-template="/formation/date" 
-                  fields='[[fieldDefinitions
-                    type                        = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
-                    time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
-                    time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
-                    time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
-                  ]]'>
-                  
-                  <semantic-form-hidden-input for="type" default-value="http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span"></semantic-form-hidden-input>
-                  
-                  <bs-row>
-                    <bs-col sm="4">
-                      <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
-                    </bs-col>
+          <section class="vf-section" id="vf-group-dates">
+            <h3 class="vf-section__title">Founded and dissolved</h3>
+            <div id="group_formation_date" class="vf-date">
+              <semantic-form-composite-input
+                label="Formation date"
+                for='group_formation_date'
+                new-subject-template="/formation/date"
+                fields='[[fieldDefinitions
+                  type                        = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                  time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
+                  time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
+                  time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
+                ]]'>
+                <semantic-form-hidden-input for="type" default-value="http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span"></semantic-form-hidden-input>
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
+              </semantic-form-composite-input>
+            </div>
+            <div id="group_dissolution_date" class="vf-date">
+              <semantic-form-composite-input
+                label="Dissolution date"
+                for='group_dissolution_date'
+                new-subject-template="/dissolution/date"
+                fields='[[fieldDefinitions
+                  type                        = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                  time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
+                  time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
+                  time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
+                ]]'>
+                <semantic-form-hidden-input for="type" default-value="http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span"></semantic-form-hidden-input>
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
+              </semantic-form-composite-input>
+            </div>
+          </section>
 
-                    <bs-col sm="4">
-                      <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
-                    </bs-col>
-
-                    <bs-col sm="4">
-                      <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
-                    </bs-col>
-                  </bs-row>
-
-                </semantic-form-composite-input>
-              </div>
-            </bs-col>
-            </bs-row>
-
-            <bs-row>
-              <bs-col lg="12" md="12" sm="12">
-              <div id="group_dissolution_date">
-                <semantic-form-composite-input 
-                  label="Dissolution date"
-                  for='group_dissolution_date' 
-                  new-subject-template="/dissolution/date" 
-                  fields='[[fieldDefinitions
-                    type                        = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
-                    time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
-                    time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
-                    time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
-                  ]]'>
-                  
-                  <semantic-form-hidden-input for="type" default-value="http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span"></semantic-form-hidden-input>
-                  
-                  <bs-row>
-                    <bs-col sm="4">
-                      <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
-                    </bs-col>
-
-                    <bs-col sm="4">
-                      <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
-                    </bs-col>
-
-                    <bs-col sm="4">
-                      <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
-                    </bs-col>
-                  </bs-row>
-
-                </semantic-form-composite-input>
-              </div>
-            </bs-col>
-            </bs-row>
-
-          </bs-tab>
-
-          <!-- Related Entities -->
-          <bs-tab event-key="2" title="Related Entities" disabled="{{#if node}}false{{else}}true{{/if}}">
-            [[> veniss_forms:Relation ]]
-          </bs-tab>
-
+          {{#if node}}
+          <section class="vf-section" id="vf-group-mentions">
+            <h3 class="vf-section__title">Mentions</h3>
+            [[> "http://veniss.net/forms/Relation" ]]
+            <bs-tabs class="vf-tabs" id="vf-group-tabs">
+              [[> rsp:FormMetadataTab]]
+            </bs-tabs>
+          </section>
+          {{else}}
+          [[!-- Not saved yet: no relations to show, but the creation record (inside this partial) must still be saved. --]]
           [[> rsp:FormMetadataTab]]
+          {{/if}}
+        </div>
 
+        <nav class="vf-index" aria-label="Form sections">
+          <details class="vf-index__box" open>
+            <summary class="vf-index__toggle" title="Show or hide the list of sections">Sections</summary>
+            <a class="vf-index__link" href="#vf-group-name"><span class="vf-index__text">Name and type</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-group-dates"><span class="vf-index__text">Founded and dissolved</span><span class="vf-count" aria-hidden="true"></span></a>
+            {{#if node}}<a class="vf-index__link" href="#vf-group-mentions"><span class="vf-index__text">Mentions</span><span class="vf-count" aria-hidden="true"></span></a>{{/if}}
+            <a class="vf-index__link vf-index__link--panel" href="#vf-group-panel"><span class="vf-index__text">Images and publishing</span></a>
+          </details>
+        </nav>
 
-        </bs-tabs>
-
+        <aside class="vf-panel" id="vf-group-panel" aria-label="Images and publishing">
+          <details class="vf-panel__box" open>
+            <summary class="vf-panel__toggle" title="Show or hide this panel">Images and publishing</summary>
+            <details class="vf-box vf-visual" open>
+              <summary class="vf-box__title">Images</summary>
+              <div class="vf-visual__body">
+                [[> rsp:FormAssetSidebar imagesOnly=true]]
+                <label class="vf-more"><input type="checkbox" class="vf-more__input"><span class="vf-more__text">More images</span></label>
+              </div>
+            </details>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Image rights</h3>
+              <div id="entity_hide_image">
+                <semantic-form-checkbox-input label="Is the image to be hidden?" for='entity_hide_image'></semantic-form-checkbox-input>
+              </div>
+            </div>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Publishing</h3>
+              <div id="entity_completed">
+                <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
+              </div>
+              <div id="entity_publication_notes">
+                <semantic-form-text-input placeholder="Anything other editors should know" label="Notes" for="entity_publication_notes"></semantic-form-text-input>
+              </div>
+            </div>
+          </details>
+        </aside>
       </div>
-      
 
     </div>
   </div>
-
-  <semantic-form-errors></semantic-form-errors>
-  
-  [[> rsp:FormDefaultActions]]
 </semantic-form>

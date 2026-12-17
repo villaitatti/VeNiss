@@ -54,174 +54,92 @@
   <div class="form-scroll-area">
     <div class="container-fluid">
 
-      <bs-row>
+      <semantic-form-errors></semantic-form-errors>
+      [[> rsp:FormDefaultActions formEntity='{{#if entityType}}{{entityType}}{{else}}Person{{/if}}']]
 
-        <bs-col md="6" sm="12">
-          <bs-row>
+      <div class="vf-layout vf-preview">
 
-            <bs-col md="6" sm="12">
-              <div id="entity_hide_image">
-                <semantic-form-checkbox-input label="Is the image to be hidden?" for='entity_hide_image'>
-                </semantic-form-checkbox-input>
-              </div>
-            </bs-col>
+        <div class="vf-main">
 
-            <bs-col md="6" sm="12">
-              <div id="entity_completed">
-                <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
-                </semantic-form-checkbox-input>
-              </div>
-            </bs-col>
-
-          </bs-row>
-
-          <bs-row>
-            <bs-col md="12" sm="12">
-              <div id="entity_publication_notes">
-                <semantic-form-text-input placeholder="Enter Notes, if any ..." label="Notes" for="entity_publication_notes"></semantic-form-text-input>
-              </div>
-            </bs-col>
-          </bs-row>
-
-        </bs-col>
-
-
-        <bs-col md="6" sm="12">
-          [[> rsp:FormAssetSidebar imagesOnly=true]]
-        </bs-col>
-      </bs-row>
-
-
-
-      <bs-tabs class="source_tabs form-main-window" id="tabs">
-
-        <!-- Metadata -->
-        <bs-tab event-key="1" title="Details">
-
-          <bs-row>
-            <bs-col md="6" sm="12">
+          <section class="vf-section" id="vf-person-name">
+            <h3 class="vf-section__title">Name</h3>
+            <div class="vf-grid">
               <div id="person_givenname">
-                <semantic-form-text-input label="Given name" placeholder="Enter given name ..." for="person_givenname"></semantic-form-text-input>
+                <semantic-form-text-input label="Given name" placeholder="e.g. Marco" for="person_givenname"></semantic-form-text-input>
               </div>
-            </bs-col>
-            <bs-col md="6" sm="12">
               <div id="person_familyname">
-                <semantic-form-text-input label="Family name" placeholder="Enter family name ..." for="person_familyname"></semantic-form-text-input>
+                <semantic-form-text-input label="Family name" placeholder="e.g. Contarini" for="person_familyname"></semantic-form-text-input>
               </div>
-            </bs-col>
-          </bs-row>
-
-          <bs-row>
-
-            <bs-col md="6" sm="12">
+            </div>
+            <div class="vf-grid">
               <div id="person_alias">
-                <semantic-form-text-input label="Alias" placeholder="Enter alias ..." for="person_alias"></semantic-form-text-input>
+                <semantic-form-text-input label="Alias" placeholder="Other names or nicknames" for="person_alias"></semantic-form-text-input>
               </div>
-            </bs-col>
-
-            <bs-col md="6" sm="12">
               <div id="person_patronymic">
-                <semantic-form-text-input label="Patronymic" placeholder="Enter patronymic ..." for="person_patronymic"></semantic-form-text-input>
+                <semantic-form-text-input label="Patronymic" placeholder="e.g. di Zuane" for="person_patronymic"></semantic-form-text-input>
               </div>
-            </bs-col>
+            </div>
+          </section>
 
-          </bs-row>
-
-          <hr>
-
-          <bs-row>
-            <bs-col lg="6" sm="12">
-              <div id="person_title" class="padding-5">
-                <semantic-form-select-input
-                label="Title" placeholder="Select a title ... " for="person_title"></semantic-form-select-input>
-              </div>
-            </bs-col>
-
-            <bs-col lg="6" sm="12">
-              <div id="person_social_status" class="padding-5">
-                <semantic-form-select-input label="Social Status" placeholder="Select a social status ... " for="person_social_status"></semantic-form-select-input>
-              </div>
-            </bs-col>
-          </bs-row>
-
-          <hr>
-
-          <bs-col lg="12" md="12" sm="12">
-            <div id="source_date_composite">
-              <semantic-form-composite-input 
+          <section class="vf-section" id="vf-person-life">
+            <h3 class="vf-section__title">Birth and death</h3>
+            <div id="person_birth_date" class="vf-date">
+              <semantic-form-composite-input
                 label="Birth Date"
-                for='person_birth_date' 
-                new-subject-template="/birth/date" 
+                for='person_birth_date'
+                new-subject-template="/birth/date"
                 fields='[[fieldDefinitions
                   type                        = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
                   time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
                   time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
                   time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
                 ]]'>
-                
                 <semantic-form-hidden-input for="type" default-value="http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span"></semantic-form-hidden-input>
-                
-                <bs-row>
-                  <bs-col sm="4">
-                    <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
-                  </bs-col>
-
-                  <bs-col sm="4">
-                    <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
-                  </bs-col>
-
-                  <bs-col sm="4">
-                    <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
-                  </bs-col>
-                </bs-row>
-
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
               </semantic-form-composite-input>
             </div>
             <div id="person_birth_place">
-              <semantic-form-text-input label="Birth Place" placeholder="Enter birth place ..." for="person_birth_place"></semantic-form-text-input>
+              <semantic-form-text-input label="Birth Place" placeholder="Town or parish" for="person_birth_place"></semantic-form-text-input>
             </div>
-          </bs-col>
-
-          <bs-col lg="12" md="12" sm="12">
-            <div id="source_date_composite">
+            <div id="person_death_date" class="vf-date">
               <semantic-form-composite-input
                 label="Death Date"
-                for='person_death_date' 
-                new-subject-template="/death/date/" 
+                for='person_death_date'
+                new-subject-template="/death/date/"
                 fields='[[fieldDefinitions
                   type                        = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
                   time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
                   time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
                   time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
                 ]]'>
-
                 <semantic-form-hidden-input for="type" default-value="http://www.cidoc-crm.org/cidoc-crm/E52_Time-Span"></semantic-form-hidden-input>
-                
-                <bs-row>
-                  <bs-col sm="4">
-                    <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
-                  </bs-col>
-
-                  <bs-col sm="4">
-                    <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
-                  </bs-col>
-
-                  <bs-col sm="4">
-                    <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
-                  </bs-col>
-                </bs-row>
-
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
               </semantic-form-composite-input>
             </div>
             <div id="person_death_place">
-              <semantic-form-text-input label="Death Place" placeholder="Enter death place ..." for="person_death_place"></semantic-form-text-input>
+              <semantic-form-text-input label="Death Place" placeholder="Town or parish" for="person_death_place"></semantic-form-text-input>
             </div>
-          </bs-col>
+          </section>
 
-        </bs-tab>
-      
-        <!-- occupations -->
-        <bs-tab event-key="2" title="Activities">
+          <section class="vf-section" id="vf-person-status">
+            <h3 class="vf-section__title">Status and activities</h3>
+            <div class="vf-grid">
+              <div id="person_title">
+                <semantic-form-select-input label="Title" placeholder="Choose a title" for="person_title"></semantic-form-select-input>
+              </div>
+              <div id="person_social_status">
+                <semantic-form-select-input label="Social Status" placeholder="Choose a social status" for="person_social_status"></semantic-form-select-input>
+              </div>
+            </div>
+            <p class="vf-hint">Add one activity for each role the person held, for example a job, an office or membership of a group.</p>
           <semantic-form-composite-input
             for="person_occupation"
             label="Activity"
@@ -242,9 +160,7 @@
 
               <semantic-form-hidden-input for="type" default-value='frbroo:F51_Pursuit'></semantic-form-hidden-input>
 
-              <bs-row>
-                <!-- Subject -->
-                <bs-col md="6" sm="12">
+              <div class="vf-grid">
                   {{!-- #308: search only the activity branch, like the browse tree; the KP searchQuery matched every label in the store. --}}
                   <div id="person_occupation_subject">
                     <semantic-form-tree-picker-input
@@ -268,10 +184,6 @@
                     >
                     </semantic-form-tree-picker-input>
                   </div> 
-                </bs-col>
-
-
-                <bs-col md="6" sm="12">
                   <div id="person_occupation_group" class="padding-5">
                       <semantic-form-tree-picker-input  
                         for='person_occupation_group'
@@ -281,120 +193,113 @@
                       >
                       </semantic-form-tree-picker-input>
                     </div> 
-                </bs-col>
-              </bs-row>
+              </div>
 
-              <!-- Date Start -->
-              <bs-row>
-                <bs-col lg="12" md="12" sm="12">
-                  <div id="person_occupation_start">
-                    <semantic-form-composite-input 
-                      label="Started in"
-                      for='person_occupation_start' 
-                      new-subject-template="/date-start" 
-                      fields='[[fieldDefinitions
+            <div id="person_occupation_start" class="vf-date">
+              <semantic-form-composite-input
+                label="Started in"
+                for='person_occupation_start'
+                new-subject-template="/date-start"
+                fields='[[fieldDefinitions
+                  has_type                    = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type"
+                  time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
+                  time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
+                  time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
+                ]]'>
+                <semantic-form-hidden-input for="has_type" default-value="https://veniss.net/resource/type/occupation_start"></semantic-form-hidden-input>
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
+              </semantic-form-composite-input>
+            </div>
+            <div id="person_occupation_end" class="vf-date">
+              <semantic-form-composite-input
+                label="Ended in"
+                for='person_occupation_end'
+                new-subject-template="/date-end"
+                fields='[[fieldDefinitions
+                  has_type                    = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type"
+                  time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
+                  time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
+                  time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
+                ]]'>
+                <semantic-form-hidden-input for="has_type" default-value="https://veniss.net/resource/type/occupation_end"></semantic-form-hidden-input>
+                <div class="vf-grid vf-grid--date">
+                  <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
+                  <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
+                  <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
+                </div>
+              </semantic-form-composite-input>
+            </div>
 
-                        has_type                    = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type"
-                        time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
-                        time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
-                        time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
-                      ]]'>
+              <div class="vf-grid">
+                <div id="person_occupation_notes">
+                  <semantic-form-text-input label="Place" placeholder="Where the activity took place" for="person_occupation_notes"></semantic-form-text-input>
+                </div>
+                <div id="person_occupation_island">
+                  <semantic-form-select-input label="Island" placeholder="Select the island" for="person_occupation_island"></semantic-form-select-input>
+                </div>
+              </div>
+              <hr>
+            </semantic-form-composite-input>
+          </section>
 
-                      <semantic-form-hidden-input for="has_type" default-value="https://veniss.net/resource/type/occupation_start"></semantic-form-hidden-input>
-                      
-                      <bs-row>
-                        <bs-col sm="4">
-                          <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
-                        </bs-col>
+          {{#if node}}
+          <section class="vf-section" id="vf-person-mentions">
+            <h3 class="vf-section__title">Mentions</h3>
+            [[> "http://veniss.net/forms/Relation" ]]
+            <bs-tabs class="vf-tabs" id="vf-person-tabs">
+              [[> rsp:FormMetadataTab]]
+            </bs-tabs>
+          </section>
+          {{else}}
+          [[!-- Not saved yet: no relations to show, but the creation record (inside this partial) must still be saved. --]]
+          [[> rsp:FormMetadataTab]]
+          {{/if}}
+        </div>
 
-                        <bs-col sm="4">
-                          <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
-                        </bs-col>
+        <nav class="vf-index" aria-label="Form sections">
+          <details class="vf-index__box" open>
+            <summary class="vf-index__toggle" title="Show or hide the list of sections">Sections</summary>
+            <a class="vf-index__link" href="#vf-person-name"><span class="vf-index__text">Name</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-person-life"><span class="vf-index__text">Birth and death</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-person-status"><span class="vf-index__text">Status and activities</span><span class="vf-count" aria-hidden="true"></span></a>
+            {{#if node}}<a class="vf-index__link" href="#vf-person-mentions"><span class="vf-index__text">Mentions</span><span class="vf-count" aria-hidden="true"></span></a>{{/if}}
+            <a class="vf-index__link vf-index__link--panel" href="#vf-person-panel"><span class="vf-index__text">Images and publishing</span></a>
+          </details>
+        </nav>
 
-                        <bs-col sm="4">
-                          <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
-                        </bs-col>
-                      </bs-row>
-
-                    </semantic-form-composite-input>
-                  </div>
-
-                </bs-col>
-              </bs-row>
-
-              <!-- Date End -->
-              <bs-row>
-                <bs-col lg="12" md="12" sm="12">
-                  <div id="person_occupation_end">
-                    <semantic-form-composite-input 
-                      label="Ended in"
-                      for='person_occupation_end' 
-                      new-subject-template="/date-end" 
-                      fields='[[fieldDefinitions
-
-                        has_type                    = "http://www.cidoc-crm.org/cidoc-crm/P2_has_type"
-                        time_primitive_day          = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_day"
-                        time_primitive_month        = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_month"
-                        time_primitive_year         = "https://veniss.net/container/fieldDefinitionContainer/time_primitive_year"
-                      ]]'>
-
-                      <semantic-form-hidden-input for="has_type" default-value="https://veniss.net/resource/type/occupation_end"></semantic-form-hidden-input>
-                      
-                      <bs-row>
-                        <bs-col sm="4">
-                          <semantic-form-text-input label="Day" placeholder="DD" for="time_primitive_day"></semantic-form-text-input>
-                        </bs-col>
-
-                        <bs-col sm="4">
-                          <semantic-form-text-input label="Month" placeholder="MM" for="time_primitive_month"></semantic-form-text-input>
-                        </bs-col>
-
-                        <bs-col sm="4">
-                          <semantic-form-text-input label="Year" placeholder="YYYY" for="time_primitive_year"></semantic-form-text-input>
-                        </bs-col>
-                      </bs-row>
-
-                    </semantic-form-composite-input>
-                  </div>
-
-                </bs-col> 
-              </bs-row>
-
-              <bs-row>
-
-                <bs-col md="6" sm="12">
-                  <div id="person_occupation_notes">
-                    <semantic-form-text-input label="Place" placeholder="Insert place" for="person_occupation_notes"></semantic-form-text-input>
-                  </div>
-                </bs-col>
-
-                <bs-col md="6" sm="12">
-                  <div id="person_occupation_island">
-                    <semantic-form-select-input label="Island" placeholder="Select Island" for="person_occupation_island"></semantic-form-select-input>
-                  </div>
-                </bs-col>
-              </bs-row>
-
-            <hr>
-
-          </semantic-form-composite-input>
-        </bs-tab>
-
-      <!-- Related Entities -->
-      <bs-tab event-key="3" title="Related Entities" disabled="{{#if node}}false{{else}}true{{/if}}">
-        [[> veniss_forms:Relation ]]
-      </bs-tab>
-
-      [[> rsp:FormMetadataTab]]
-
-      </bs-tabs>
-
-      
+        <aside class="vf-panel" id="vf-person-panel" aria-label="Images and publishing">
+          <details class="vf-panel__box" open>
+            <summary class="vf-panel__toggle" title="Show or hide this panel">Images and publishing</summary>
+            <details class="vf-box vf-visual" open>
+              <summary class="vf-box__title">Images</summary>
+              <div class="vf-visual__body">
+                [[> rsp:FormAssetSidebar imagesOnly=true]]
+                <label class="vf-more"><input type="checkbox" class="vf-more__input"><span class="vf-more__text">More images</span></label>
+              </div>
+            </details>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Image rights</h3>
+              <div id="entity_hide_image">
+                <semantic-form-checkbox-input label="Is the image to be hidden?" for='entity_hide_image'></semantic-form-checkbox-input>
+              </div>
+            </div>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Publishing</h3>
+              <div id="entity_completed">
+                <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
+              </div>
+              <div id="entity_publication_notes">
+                <semantic-form-text-input placeholder="Anything other editors should know" label="Notes" for="entity_publication_notes"></semantic-form-text-input>
+              </div>
+            </div>
+          </details>
+        </aside>
+      </div>
 
     </div>
   </div>
-
-  <semantic-form-errors></semantic-form-errors>
-
-[[> rsp:FormDefaultActions formEntity='{{#if entityType}}{{entityType}}{{else}}Person{{/if}}']]
 </semantic-form>

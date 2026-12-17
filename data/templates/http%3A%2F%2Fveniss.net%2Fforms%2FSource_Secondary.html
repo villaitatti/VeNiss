@@ -45,311 +45,306 @@
       "https://veniss.net/ontology#Source_Secondary",
       "https://veniss.net/ontology#Source"
     ]'
-  ></semantic-form-hidden-input>   
+  ></semantic-form-hidden-input>
 
   <div class="form-scroll-area">
     <div class="container-fluid">
 
-    <bs-row>
-      <bs-col md="6" sm="12">
-        <div id="entity_publication_notes">
-          <semantic-form-text-input placeholder="Enter Notes, if any ..." label="Notes" for="entity_publication_notes"></semantic-form-text-input>
-        </div>
-      </bs-col>
-      <bs-col md="6" sm="12">
-        <div id="entity_completed">
-          <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
-          </semantic-form-checkbox-input>
-      </bs-col>
-    </bs-row>
+      <semantic-form-errors></semantic-form-errors>
+      [[> rsp:FormDefaultActions formEntity='{{#if entityType}}{{entityType}}{{else}}Secondary Source{{/if}}']]
 
-      <bs-tabs class="source_tabs" id="tabs" >
+      <div class="vf-layout vf-preview">
 
-        <bs-tab event-key="1" title="Details">
-          <div data-flex-layout="column stretch-stretch">
+        <div class="vf-main">
 
-            <!-- ID, Authors -->
-            <bs-row>
-              <bs-col md="6" sm="12">
-                <div id="bibitem_id">
-                  <semantic-form-text-input label="Identifier" placeholder="Enter DOI, ISBN, ..." for="bibitem_id"></semantic-form-text-input>
-                </div>
-              </bs-col>
-              <bs-col md="6" sm="12">
-                <div id="bibitem_author">
-                  <semantic-form-text-input label="Author(s)" placeholder="Surname, Name; Surname, Name; ..." for="bibitem_author"></semantic-form-text-input>
-                </div>
-              </bs-col>
-            </bs-row>
-
-            <!-- Title -->
-            <bs-row>
-              <bs-col md="12" sm="12">
-                <div id="bibitem_title">
-                  <semantic-form-text-input label="Title" placeholder="Enter title ..." for="bibitem_title"></semantic-form-text-input>
-                </div>
-              </bs-col>
-            </bs-row>
-
-            <!-- City, Date -->
-            <bs-row>
-              <bs-col md="6" sm="12">
-                <div id="bibitem_place">
-                  <semantic-form-text-input label="Publication city" placeholder="Enter publication city ..." for="bibitem_place"></semantic-form-text-input>
-                </div>
-              </bs-col>
-
-              <bs-col md="6" sm="12">
-                <div id="bibitem_date">
-                  <semantic-form-text-input label="Publication date" placeholder="Enter publication date ..." for="bibitem_date"></semantic-form-text-input>
-                </div>
-              </bs-col>
-            </bs-row>
-
-            <bs-row>
-              <bs-col md="6" sm="12">
-                <div id="bibitem_curator">
-                  <semantic-form-text-input label="Curator" placeholder="Enter Curator ..." for="bibitem_curator"></semantic-form-text-input>
-                </div>
-              </bs-col>
-
-              <bs-col md="6" sm="12">
-                <div id="bibitem_publisher">
-                  <semantic-form-text-input label="Publisher" placeholder="Enter Publisher ..." for="bibitem_publisher"></semantic-form-text-input>
-                </div>
-              </bs-col>
-            </bs-row>
-
-            <!-- Typology, broader title and number -->
-            <div data-flex-layout="row top-stretch">
-
-              <semantic-form-switch label="Typology" for="bibitem_broader" switch-on-field="bibitem_broader_typology">
-
-                <semantic-form-switch-case label="Book">
-                  <semantic-form-composite-input 
-                    for="bibitem_broader" 
-                    new-subject-template='/broader' 
-                    fields='[[ fieldDefinitions 
-                      type                                = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
-
-                      bibitem_title                       = "https://veniss.net/container/fieldDefinitionContainer/bibitem_title"
-                      bibitem_broader                     = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader"
-                      bibitem_broader_typology            = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_typology"
-                      bibitem_broader_number              = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_number"
-                    ]]'
-                  >
-                    <semantic-form-hidden-input for="bibitem_broader_typology" default-value='https://veniss.net/resource/type/book'></semantic-form-hidden-input>
-                    <semantic-form-hidden-input for="type" default-values='["http://iflastandards.info/ns/fr/frbr/frbroo/F24_Publication_Expression"]'></semantic-form-hidden-input>
-
-                    <div data-flex-layout="row top-stretch">
-
-                      <div id="bibitem_broader_number">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Volume number" placeholder="Enter book number ..." for="bibitem_broader_number"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                    </div>
-
-                  </semantic-form-composite-input>
-                </semantic-form-switch-case>
-
-                <semantic-form-switch-case label="Catalogue">
-                  <semantic-form-composite-input 
-                    for="bibitem_broader" 
-                    new-subject-template='/broader' 
-                    fields='[[ fieldDefinitions 
-                      type                                = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
-                      bibitem_title                       = "https://veniss.net/container/fieldDefinitionContainer/bibitem_title"
-                      bibitem_broader                     = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader"
-                      bibitem_broader_typology            = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_typology"
-                    ]]'
-                  >
-                    <semantic-form-hidden-input for="bibitem_broader_typology" default-value='https://veniss.net/resource/type/catalogue'></semantic-form-hidden-input>
-                    <semantic-form-hidden-input for="type" default-values='["http://iflastandards.info/ns/fr/frbr/frbroo/F24_Publication_Expression"]'></semantic-form-hidden-input>
-
-                    <div data-flex-layout="row top-stretch">
-
-                      <div id="bibitem_title">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Catalogue title" placeholder="Enter catalogue title ..." for="bibitem_title"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                    </div>
-
-                  </semantic-form-composite-input>
-                </semantic-form-switch-case>
-
-                <semantic-form-switch-case label="Essay">
-                  <semantic-form-composite-input 
-                    for="bibitem_broader" 
-                    new-subject-template='/broader' 
-                    fields='[[ fieldDefinitions 
-                      type                                = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
-                      bibitem_title                       = "https://veniss.net/container/fieldDefinitionContainer/bibitem_title"
-                      bibitem_broader                     = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader"
-                      bibitem_broader_typology            = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_typology"
-                      bibitem_broader_number              = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_number"
-                      bibitem_broader_volume              = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_volume"
-                      bibitem_broader_page                = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_pages"
-                      bibitem_broader_serie_title         = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_serie_title"
-                      bibitem_broader_serie_number        = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_serie_number"
-                    ]]'
-                  >
-                    <semantic-form-hidden-input for="bibitem_broader_typology" default-value='https://veniss.net/resource/type/essay'></semantic-form-hidden-input>
-                    <semantic-form-hidden-input for="type" default-values='["http://iflastandards.info/ns/fr/frbr/frbroo/F24_Publication_Expression"]'></semantic-form-hidden-input>
-
-                    <div data-flex-layout="row top-stretch">
-
-                      <div id="bibitem_title">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Book title" placeholder="Enter book title ..." for="bibitem_title"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                      <div id="bibitem_broader_number">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Book number" placeholder="Enter journal number ..." for="bibitem_broader_number"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                    </div>
-
-                    <div data-flex-layout="row top-stretch">
-
-                      <div id="bibitem_broader_volume">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Volume" placeholder="Enter volume ..." for="bibitem_broader_volume"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-
-                      <div id="bibitem_broader_page">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Page(s)" placeholder="Enter page(s) ..." for="bibitem_broader_page"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                    </div>
-
-                    <div data-flex-layout="row top-stretch">
-
-                    <div id="bibitem_broader_serie_title">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Serie title" placeholder="Enter serie title ..." for="bibitem_broader_serie_title"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                      <div id="bibitem_broader_serie_number">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Serie number" placeholder="Enter serie number ..." for="bibitem_broader_serie_number"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                    </div>
-
-                  </semantic-form-composite-input>
-                </semantic-form-switch-case>
-
-                <semantic-form-switch-case label="Journal article">
-                  <semantic-form-composite-input 
-                    for="bibitem_broader" 
-                    new-subject-template='/broader' 
-                    fields='[[ fieldDefinitions 
-                      type                                = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
-                      bibitem_title                       = "https://veniss.net/container/fieldDefinitionContainer/bibitem_title"
-                      bibitem_broader                     = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader"
-                      bibitem_broader_typology            = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_typology"
-                      bibitem_broader_number              = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_number"
-                      bibitem_broader_volume              = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_volume"
-                      bibitem_broader_issue               = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_issue"
-                      bibitem_broader_page                = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_pages"  
-                      bibitem_broader_serie_title         = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_serie_title"
-                      bibitem_broader_serie_number        = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_serie_number"
-                    ]]'
-                  >
-                    <semantic-form-hidden-input for="bibitem_broader_typology" default-value='https://veniss.net/resource/type/Journal'></semantic-form-hidden-input>
-                    <semantic-form-hidden-input for="type" default-values='["http://iflastandards.info/ns/fr/frbr/frbroo/F24_Publication_Expression"]'></semantic-form-hidden-input>
-                  
-                    <div data-flex-layout="row top-stretch">
-
-                      <div id="bibitem_title">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Journal title" placeholder="Enter journal title ..." for="bibitem_title"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                      <div id="bibitem_broader_number">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Journal number" placeholder="Enter journal number ..." for="bibitem_broader_number"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                    </div>
-
-                    <div data-flex-layout="row top-stretch">
-
-                      <div id="bibitem_broader_volume">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Volume" placeholder="Enter volume ..." for="bibitem_broader_volume"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                      <div id="bibitem_broader_issue">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Issue" placeholder="Enter issue ..." for="bibitem_broader_issue"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                      <div id="bibitem_broader_page">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Page(s)" placeholder="Enter pages ..." for="bibitem_broader_page"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                    </div>
-
-                    <div data-flex-layout="row top-stretch">
-
-                    <div id="bibitem_broader_serie_title">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Serie title" placeholder="Enter serie title ..." for="bibitem_broader_serie_title"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                      <div id="bibitem_broader_serie_number">
-                        <div class="padding-5">
-                          <semantic-form-text-input  label="Serie number" placeholder="Enter serie number ..." for="bibitem_broader_serie_number"></semantic-form-text-input> 
-                        </div>
-                      </div>
-
-                    </div>
-                  
-                  </semantic-form-composite-input>
-                </semantic-form-switch-case>
-
-              </semantic-form-switch>
-
+          <section class="vf-section" id="vf-secondary-title">
+            <h3 class="vf-section__title">Title and authors</h3>
+            <div id="bibitem_title">
+              <semantic-form-text-input label="Title" placeholder="Title of the book, chapter or article" for="bibitem_title"></semantic-form-text-input>
+              </div>
+            <div class="vf-grid">
+              <div id="bibitem_author">
+                <semantic-form-text-input label="Author(s)" placeholder="Surname, Name; Surname, Name" for="bibitem_author"></semantic-form-text-input>
+              </div>
+              <div id="bibitem_id">
+                <semantic-form-text-input label="Identifier" placeholder="DOI, ISBN, …" for="bibitem_id"></semantic-form-text-input>
+              </div>
             </div>
-          </div>
-        </bs-tab>
+          </section>
 
-        <!-- Related Entities -->
-        <bs-tab event-key="2" title="Related Entities" disabled="{{#if node}}false{{else}}true{{/if}}">
-          [[> veniss_forms:Relation ]]
-        </bs-tab>
+          <section class="vf-section" id="vf-secondary-pub">
+            <h3 class="vf-section__title">Publisher and date</h3>
+            <div class="vf-grid">
+              <div id="bibitem_place">
+                <semantic-form-text-input label="Publication city" placeholder="e.g. Venezia" for="bibitem_place"></semantic-form-text-input>
+              </div>
+              <div id="bibitem_date">
+                <semantic-form-text-input label="Publication date" placeholder="e.g. 1987" for="bibitem_date"></semantic-form-text-input>
+              </div>
+            </div>
+            <div class="vf-grid">
+              <div id="bibitem_publisher">
+                <semantic-form-text-input label="Publisher" placeholder="e.g. Marsilio" for="bibitem_publisher"></semantic-form-text-input>
+              </div>
+              <div id="bibitem_curator">
+                <semantic-form-text-input label="Curator" placeholder="Name of the editor, if any" for="bibitem_curator"></semantic-form-text-input>
+              </div>
+            </div>
+          </section>
 
-        [[> rsp:FormMetadataTab]]
+          <section class="vf-section" id="vf-secondary-in">
+            <h3 class="vf-section__title">Published in</h3>
+            <p class="vf-hint">Is this a whole book, or part of a catalogue, a book or a journal?</p>
+            <semantic-form-switch label="Typology" for="bibitem_broader" switch-on-field="bibitem_broader_typology">
 
-      </bs-tabs>
-      
+              <semantic-form-switch-case label="A book">
+                <semantic-form-composite-input 
+                  for="bibitem_broader" 
+                  new-subject-template='/broader' 
+                  fields='[[ fieldDefinitions 
+                    type                                = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+
+                    bibitem_title                       = "https://veniss.net/container/fieldDefinitionContainer/bibitem_title"
+                    bibitem_broader                     = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader"
+                    bibitem_broader_typology            = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_typology"
+                    bibitem_broader_number              = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_number"
+                  ]]'
+                >
+                  <semantic-form-hidden-input for="bibitem_broader_typology" default-value='https://veniss.net/resource/type/book'></semantic-form-hidden-input>
+                  <semantic-form-hidden-input for="type" default-values='["http://iflastandards.info/ns/fr/frbr/frbroo/F24_Publication_Expression"]'></semantic-form-hidden-input>
+
+                  <div class="vf-grid">
+
+                    <div id="bibitem_broader_number">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Volume number" placeholder="e.g. 2" for="bibitem_broader_number"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                  </div>
+
+                </semantic-form-composite-input>
+              </semantic-form-switch-case>
+
+              <semantic-form-switch-case label="A catalogue">
+                <semantic-form-composite-input 
+                  for="bibitem_broader" 
+                  new-subject-template='/broader' 
+                  fields='[[ fieldDefinitions 
+                    type                                = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                    bibitem_title                       = "https://veniss.net/container/fieldDefinitionContainer/bibitem_title"
+                    bibitem_broader                     = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader"
+                    bibitem_broader_typology            = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_typology"
+                  ]]'
+                >
+                  <semantic-form-hidden-input for="bibitem_broader_typology" default-value='https://veniss.net/resource/type/catalogue'></semantic-form-hidden-input>
+                  <semantic-form-hidden-input for="type" default-values='["http://iflastandards.info/ns/fr/frbr/frbroo/F24_Publication_Expression"]'></semantic-form-hidden-input>
+
+                  <div class="vf-grid">
+
+                    <div id="bibitem_title">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Catalogue title" placeholder="Catalogue title" for="bibitem_title"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                  </div>
+
+                </semantic-form-composite-input>
+              </semantic-form-switch-case>
+
+              <semantic-form-switch-case label="An essay in a book">
+                <semantic-form-composite-input 
+                  for="bibitem_broader" 
+                  new-subject-template='/broader' 
+                  fields='[[ fieldDefinitions 
+                    type                                = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                    bibitem_title                       = "https://veniss.net/container/fieldDefinitionContainer/bibitem_title"
+                    bibitem_broader                     = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader"
+                    bibitem_broader_typology            = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_typology"
+                    bibitem_broader_number              = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_number"
+                    bibitem_broader_volume              = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_volume"
+                    bibitem_broader_page                = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_pages"
+                    bibitem_broader_serie_title         = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_serie_title"
+                    bibitem_broader_serie_number        = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_serie_number"
+                  ]]'
+                >
+                  <semantic-form-hidden-input for="bibitem_broader_typology" default-value='https://veniss.net/resource/type/essay'></semantic-form-hidden-input>
+                  <semantic-form-hidden-input for="type" default-values='["http://iflastandards.info/ns/fr/frbr/frbroo/F24_Publication_Expression"]'></semantic-form-hidden-input>
+
+                  <div class="vf-grid">
+
+                    <div id="bibitem_title">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Book title" placeholder="Book title" for="bibitem_title"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                    <div id="bibitem_broader_number">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Book number" placeholder="e.g. 2" for="bibitem_broader_number"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <div class="vf-grid">
+
+                    <div id="bibitem_broader_volume">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Volume" placeholder="Volume" for="bibitem_broader_volume"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+
+                    <div id="bibitem_broader_page">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Page(s)" placeholder="Page(s)" for="bibitem_broader_page"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <div class="vf-grid">
+
+                  <div id="bibitem_broader_serie_title">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Serie title" placeholder="Title of the series" for="bibitem_broader_serie_title"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                    <div id="bibitem_broader_serie_number">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Serie number" placeholder="e.g. 12" for="bibitem_broader_serie_number"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                  </div>
+
+                </semantic-form-composite-input>
+              </semantic-form-switch-case>
+
+              <semantic-form-switch-case label="A journal article">
+                <semantic-form-composite-input 
+                  for="bibitem_broader" 
+                  new-subject-template='/broader' 
+                  fields='[[ fieldDefinitions 
+                    type                                = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                    bibitem_title                       = "https://veniss.net/container/fieldDefinitionContainer/bibitem_title"
+                    bibitem_broader                     = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader"
+                    bibitem_broader_typology            = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_typology"
+                    bibitem_broader_number              = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_number"
+                    bibitem_broader_volume              = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_volume"
+                    bibitem_broader_issue               = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_issue"
+                    bibitem_broader_page                = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_pages"  
+                    bibitem_broader_serie_title         = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_serie_title"
+                    bibitem_broader_serie_number        = "https://veniss.net/container/fieldDefinitionContainer/bibitem_broader_serie_number"
+                  ]]'
+                >
+                  <semantic-form-hidden-input for="bibitem_broader_typology" default-value='https://veniss.net/resource/type/Journal'></semantic-form-hidden-input>
+                  <semantic-form-hidden-input for="type" default-values='["http://iflastandards.info/ns/fr/frbr/frbroo/F24_Publication_Expression"]'></semantic-form-hidden-input>
+                
+                  <div class="vf-grid">
+
+                    <div id="bibitem_title">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Journal title" placeholder="Journal title" for="bibitem_title"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                    <div id="bibitem_broader_number">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Journal number" placeholder="Journal number" for="bibitem_broader_number"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <div class="vf-grid">
+
+                    <div id="bibitem_broader_volume">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Volume" placeholder="Volume" for="bibitem_broader_volume"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                    <div id="bibitem_broader_issue">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Issue" placeholder="Issue" for="bibitem_broader_issue"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                    <div id="bibitem_broader_page">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Page(s)" placeholder="Pages" for="bibitem_broader_page"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <div class="vf-grid">
+
+                  <div id="bibitem_broader_serie_title">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Serie title" placeholder="Title of the series" for="bibitem_broader_serie_title"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                    <div id="bibitem_broader_serie_number">
+                      <div class="padding-5">
+                        <semantic-form-text-input  label="Serie number" placeholder="e.g. 12" for="bibitem_broader_serie_number"></semantic-form-text-input> 
+                      </div>
+                    </div>
+
+                  </div>
+                
+                </semantic-form-composite-input>
+              </semantic-form-switch-case>
+
+            </semantic-form-switch>
+          </section>
+
+          {{#if node}}
+          <section class="vf-section" id="vf-secondary-mentions">
+            <h3 class="vf-section__title">Mentions</h3>
+            [[> "http://veniss.net/forms/Relation" ]]
+            <bs-tabs class="vf-tabs" id="vf-secondary-tabs">
+              [[> rsp:FormMetadataTab]]
+            </bs-tabs>
+          </section>
+          {{else}}
+          [[!-- Not saved yet: no relations to show, but the creation record (inside this partial) must still be saved. --]]
+          [[> rsp:FormMetadataTab]]
+          {{/if}}
+        </div>
+
+        <nav class="vf-index" aria-label="Form sections">
+          <details class="vf-index__box" open>
+            <summary class="vf-index__toggle" title="Show or hide the list of sections">Sections</summary>
+            <a class="vf-index__link" href="#vf-secondary-title"><span class="vf-index__text">Title and authors</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-secondary-pub"><span class="vf-index__text">Publisher and date</span><span class="vf-count" aria-hidden="true"></span></a>
+            <a class="vf-index__link" href="#vf-secondary-in"><span class="vf-index__text">Published in</span><span class="vf-count" aria-hidden="true"></span></a>
+            {{#if node}}<a class="vf-index__link" href="#vf-secondary-mentions"><span class="vf-index__text">Mentions</span><span class="vf-count" aria-hidden="true"></span></a>{{/if}}
+            <a class="vf-index__link vf-index__link--panel" href="#vf-secondary-panel"><span class="vf-index__text">Publishing</span></a>
+          </details>
+        </nav>
+
+        <aside class="vf-panel" id="vf-secondary-panel" aria-label="Publishing">
+          <details class="vf-panel__box" open>
+            <summary class="vf-panel__toggle" title="Show or hide this panel">Publishing</summary>
+            <div class="vf-box">
+              <h3 class="vf-box__title">Publishing</h3>
+              <div id="entity_completed">
+                <semantic-form-checkbox-input for='entity_completed' label="Is the record complete?"></semantic-form-checkbox-input>
+              </div>
+              <div id="entity_publication_notes">
+                <semantic-form-text-input placeholder="Anything other editors should know" label="Notes" for="entity_publication_notes"></semantic-form-text-input>
+              </div>
+            </div>
+          </details>
+        </aside>
+      </div>
 
     </div>
-  
   </div>
-
-  <semantic-form-errors></semantic-form-errors>
-
-  [[> rsp:FormDefaultActions formEntity='{{#if entityType}}{{entityType}}{{else}}Secondary Source{{/if}}']]
 </semantic-form>
